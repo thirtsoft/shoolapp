@@ -296,15 +296,23 @@ export class DetailsFactureComponent implements OnInit {
     return Math.max(0, montantFacture - montantPaye);
   }
 
+  /*   peutEnregistrerPaiement(): boolean {
+      return (this.getMontantRestantFacture() > 0 &&
+        (
+          this.detailsFacture?.etat ===
+          this.libelleEtat.LIBELLE_ETAT_ENCOURS ||
+          this.detailsFacture?.etat ===
+          this.libelleEtat.LIBELLE_ETAT_PAYEE_PARTIELLE
+        )
+      );
+    } */
+
   peutEnregistrerPaiement(): boolean {
-    return (this.getMontantRestantFacture() > 0 &&
-      (
-        this.detailsFacture?.etat ===
-        this.libelleEtat.LIBELLE_ETAT_ENCOURS ||
-        this.detailsFacture?.etat ===
-        this.libelleEtat.LIBELLE_ETAT_PAYEE_PARTIELLE
-      )
-    );
+    const etatValide =
+      this.detailsFacture?.etat === this.libelleEtat.LIBELLE_ETAT_ENCOURS ||
+      this.detailsFacture?.etat === this.libelleEtat.LIBELLE_ETAT_PAYEE_PARTIELLE;
+
+    return Boolean(this.detailsFacture) && this.getMontantRestantFacture() >= 0 && etatValide;
   }
 
   initPaiementForm(): void {
@@ -319,7 +327,7 @@ export class DetailsFactureComponent implements OnInit {
   isMontantValide(): boolean {
     const montant = Number(this.paiementForm.get('montant')?.value || 0);
     const reste = this.getMontantRestantFacture();
-    return (montant > 0 && montant <= reste);
+    return (montant >= 0 && montant <= reste);
   }
 
   getMontantRestantLabel(): string {
@@ -367,7 +375,7 @@ export class DetailsFactureComponent implements OnInit {
     const montantRecu = Number(this.paiementForm.get('montant')?.value || 0);
     const montantRestant = this.getMontantRestantFacture();
 
-    if (montantRecu <= 0) {
+    if (montantRecu < 0) {
       this.toastService.warning('Attention', 'Veuillez saisir un montant valide.');
       return;
     }
