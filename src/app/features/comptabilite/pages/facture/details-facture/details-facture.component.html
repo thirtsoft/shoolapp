@@ -614,7 +614,7 @@
         <button
           type="button"
           class="btn btn-primary"
-          [disabled]="paiementForm.invalid || !isMontantValide() || getMontantRestantFacture() <= 0"
+          [disabled]="paiementForm.invalid || !isMontantValide() || getMontantRestantFacture() < 0"
           (click)="enregistrerUnPaiement()"
         >
           <i class="fas fa-check-circle me-2"></i>
