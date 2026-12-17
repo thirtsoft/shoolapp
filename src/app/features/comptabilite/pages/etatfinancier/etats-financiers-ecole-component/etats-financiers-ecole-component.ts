@@ -168,7 +168,52 @@ export class EtatsFinanciersEcoleComponent implements OnInit {
   }
 
   private formaterDateISO(annee: number, mois: number, jour: number): string {
-
     return `${annee}-${String(mois).padStart(2, '0')}-${String(jour).padStart(2, '0')}`;
+  }
+
+  get moisEnCoursLibelle(): string {
+    const mois = new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(new Date());
+    return mois.charAt(0).toUpperCase() + mois.slice(1);
+  }
+
+  get pourcentageEncaisseMoisEnCours(): number {
+    const data = this.etatFinancier();
+    const total = data?.montantTotalMoisEnCours ?? 0;
+    const encaisse = data?.montantEncaisseMoisEnCours ?? 0;
+
+    if (total <= 0) {
+      return 0;
+    }
+
+    const ratio = (encaisse / total) * 100;
+    return Math.min(100, Math.max(0, Math.round(ratio)));
+  }
+
+  get pourcentageEncaisseMoisEnCoursPrecis(): string {
+    const data = this.etatFinancier();
+    const total = data?.montantTotalMoisEnCours ?? 0;
+    const encaisse = data?.montantEncaisseMoisEnCours ?? 0;
+
+    if (total <= 0) {
+      return '0';
+    }
+
+    const ratio = (encaisse / total) * 100;
+    const borne = Math.min(100, Math.max(0, ratio));
+    return Number.isInteger(borne) ? String(borne) : borne.toFixed(1).replace('.', ',');
+  }
+
+  get etatProgressionMoisEnCours(): 'low' | 'medium' | 'high' {
+    const pct = this.pourcentageEncaisseMoisEnCours;
+
+    if (pct >= 90) {
+      return 'high';
+    }
+
+    if (pct >= 50) {
+      return 'medium';
+    }
+
+    return 'low';
   }
 }

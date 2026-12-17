@@ -1,8 +1,4 @@
 <div class="financial-page">
-  <!-- ========================================================= -->
-  <!-- EN-TÊTE DE LA PAGE -->
-  <!-- ========================================================= -->
-
   <section class="page-header">
     <div class="page-title-wrapper">
       <div class="page-title-icon">
@@ -24,12 +20,7 @@
       </div>
     </div>
 
-    <!-- ======================================================= -->
-    <!-- FILTRES -->
-    <!-- ======================================================= -->
-
     <div class="page-filters">
-      <!-- Année scolaire -->
       <div class="filter-control">
         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect
@@ -67,7 +58,6 @@
         </svg>
       </div>
 
-      <!-- Période -->
       <div class="filter-control date-control">
         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect
@@ -95,12 +85,7 @@
     </div>
   </section>
 
-  <!-- ========================================================= -->
-  <!-- KPI -->
-  <!-- ========================================================= -->
-
   <section class="kpi-grid">
-    <!-- SCOLARITÉ ENCAISSÉE -->
     <article class="kpi-card kpi-schooling">
       <div class="kpi-icon">
         <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -126,7 +111,56 @@
       </div>
     </article>
 
-    <!-- SALAIRES -->
+    <article class="kpi-card kpi-current-month">
+      <div class="kpi-icon">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="11" y="16" width="42" height="36" rx="6" fill="#1D6FE2" />
+          <path d="M11 26H53" stroke="#EBF4FF" stroke-width="3" />
+          <path d="M22 11V20M42 11V20" stroke="#1D6FE2" stroke-width="4" stroke-linecap="round" />
+          <path
+            d="M24 39L29.5 44.5L41 33"
+            stroke="#FFFFFF"
+            stroke-width="3.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+
+      <div class="kpi-content">
+        <div class="kpi-label">Encaissé {{ moisEnCoursLibelle }}</div>
+
+        <div class="kpi-value">
+          {{ formaterMontant(etatFinancier()?.montantEncaisseMoisEnCours ?? 0) }}
+          <span>FCFA</span>
+        </div>
+
+        <div class="kpi-progress-wrapper">
+          <div class="kpi-progress-track">
+            <div
+              class="kpi-progress-fill"
+              [class.progress-low]="etatProgressionMoisEnCours === 'low'"
+              [class.progress-medium]="etatProgressionMoisEnCours === 'medium'"
+              [class.progress-high]="etatProgressionMoisEnCours === 'high'"
+              [style.width.%]="pourcentageEncaisseMoisEnCours"
+            ></div>
+          </div>
+          <span
+            class="kpi-progress-percent"
+            [class.percent-low]="etatProgressionMoisEnCours === 'low'"
+            [class.percent-medium]="etatProgressionMoisEnCours === 'medium'"
+            [class.percent-high]="etatProgressionMoisEnCours === 'high'"
+          >
+            {{ pourcentageEncaisseMoisEnCoursPrecis }}%
+          </span>
+        </div>
+
+        <div class="kpi-subtitle">
+          Sur {{ formaterMontant(etatFinancier()?.montantTotalMoisEnCours ?? 0) }} FCFA facturés
+        </div>
+      </div>
+    </article>
+
     <article class="kpi-card kpi-salary">
       <div class="kpi-icon">
         <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -151,7 +185,6 @@
       </div>
     </article>
 
-    <!-- AUTRES DÉPENSES -->
     <article class="kpi-card kpi-expenses">
       <div class="kpi-icon">
         <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -181,10 +214,6 @@
       </div>
     </article>
   </section>
-
-  <!-- ========================================================= -->
-  <!-- SOLDE FINANCIER -->
-  <!-- ========================================================= -->
 
   <section
     class="balance-card"
@@ -246,10 +275,6 @@
       </div>
     </div>
   </section>
-
-  <!-- ========================================================= -->
-  <!-- DÉTAIL DES RECETTES -->
-  <!-- ========================================================= -->
 
   <section class="recovery-card">
     <div class="recovery-details">
@@ -332,10 +357,6 @@
       </div>
     </div>
   </section>
-
-  <!-- ========================================================= -->
-  <!-- INFORMATION -->
-  <!-- ========================================================= -->
 
   <section class="information-bar">
     <div class="information-icon">
