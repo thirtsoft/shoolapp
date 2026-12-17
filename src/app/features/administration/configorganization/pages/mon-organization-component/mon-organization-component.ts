@@ -607,7 +607,7 @@ export class MonOrganizationComponent implements OnInit {
       inspectionEduFormation: this.identificationForm.get('inspectionEduFormation')?.value || null
     };
 
-    this.organizationConfigService.modifierInfo(organizationUuid, payload)
+    this.organizationConfigService.modifierIdentificationInfo(organizationUuid, payload)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
@@ -688,7 +688,7 @@ export class MonOrganizationComponent implements OnInit {
       departmentUuid: this.locationForm.get('departmentUuid')?.value || null
     };
 
-    this.organizationConfigService.modifierInfo(organizationUuid, payload)
+    this.organizationConfigService.modifierLocationInfo(organizationUuid, payload)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {

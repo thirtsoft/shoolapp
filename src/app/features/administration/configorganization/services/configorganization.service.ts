@@ -45,9 +45,16 @@ export class ConfigOrganizationService {
     return this.http.patch<OrganizationResponse>(`${this.organizationUrl}/${organizationUuid}`, value);
   }
 
-  modifierInfo(organizationUuid: string, request: OrganizationUpdateConfigInformationRequest): Observable<ApiResponse<OrganizationGetConfigInformationResponse>> {
+  modifierIdentificationInfo(organizationUuid: string, request: OrganizationUpdateConfigInformationRequest): Observable<ApiResponse<OrganizationGetConfigInformationResponse>> {
     return this.http.patch<ApiResponse<OrganizationGetConfigInformationResponse>>(
-      `${this.organizationUrl}/edit/${organizationUuid}`,
+      `${this.organizationUrl}/edit/${organizationUuid}/identification`,
+      request
+    );
+  }
+
+  modifierLocationInfo(organizationUuid: string, request: OrganizationUpdateConfigInformationRequest): Observable<ApiResponse<OrganizationGetConfigInformationResponse>> {
+    return this.http.patch<ApiResponse<OrganizationGetConfigInformationResponse>>(
+      `${this.organizationUrl}/edit/${organizationUuid}/location`,
       request
     );
   }
