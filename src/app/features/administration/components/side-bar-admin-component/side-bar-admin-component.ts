@@ -88,7 +88,7 @@ export class SideBarAdminComponent {
     { route: '/admin/planification/enseignement', ico: '👨‍🏫', label: 'Enseignements', section: '', badge: '' },
     { route: '/admin/planification/exercice', ico: '📝', label: 'Exercice', section: '', badge: '' },
     { route: '/admin/referentiel/annee-scolaires', ico: '🏫', label: 'Années scolaires' },
-    { route: '/admin/referentiel/sessions', ico: '⏱️', label: 'Session Semestres' },
+    { route: '/admin/referentiel/periodes', ico: '⏱️', label: 'Périodes scolaires' },
     { route: '/admin/planification/cantine', ico: '🍽️', label: 'MenusPlats' },
 
 
@@ -110,7 +110,7 @@ export class SideBarAdminComponent {
         { route: '/admin/referentiel/batiments', ico: '🚪', label: 'Salles' },
 
         // Pédagogie
-        { route: '/admin/referentiel/semestres', ico: '📅', label: 'Semestres' },
+        { route: '/admin/referentiel/decoupages-scolaires', ico: '📅', label: 'Découpages scolaires' },
         { route: '/admin/referentiel/matieres', ico: '📚', label: 'Matières' },
         { route: '/admin/referentiel/coefficients', ico: '⚖️', label: 'Coefficients' },
         { route: '/admin/referentiel/classes', ico: '🏫', label: 'Classes' },

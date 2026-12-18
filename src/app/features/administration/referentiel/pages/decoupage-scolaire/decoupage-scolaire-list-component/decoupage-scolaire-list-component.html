@@ -1,0 +1,23 @@
+<app-generic-table-referentiel
+  title="Liste des découpages scolaires"
+  titleFitre="découpage scolaire"
+  [tableColumns]="columns"
+  [tableData]="decoupageScolaireData"
+  [tableSizes]="tableSizes"
+  [totalElements]="totalElements"
+  [currentPage]="currentPage"
+  [pageSize]="pageSize"
+  [isNoAjout]="true"
+  [isLoading]="isLoading"
+  (pageChange)="changePage($event)"
+  [deleteEndPoint]="deleteEndpoint"
+  [showSearch]="false"
+  [filtered]="tableFilters"
+  (filterChange)="onFilterChange($event.filter, $event.value)"
+  [showFilters]="true"
+  (resetFilters)="resetFilters()"
+  (sizeChange)="changeSize($event)"
+  addButtonLink="/admin/referentiel/decoupage-scolaire/create"
+  modifierButtonLink="/admin/referentiel/decoupage-scolaire/edit"
+>
+</app-generic-table-referentiel>

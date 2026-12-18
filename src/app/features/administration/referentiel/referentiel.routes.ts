@@ -3,6 +3,8 @@ import { Routes } from '@angular/router';
 import { AnneeScolaireComponent } from './pages/anneescolaire/annee-scolaire/annee-scolaire.component';
 import { CreateAnneeScolaireComponent } from './pages/anneescolaire/create-annee-scolaire/create-annee-scolaire.component';
 import { DetailsAnneeScolaireComponent } from './pages/anneescolaire/details-annee-scolaire-component/details-annee-scolaire-component';
+import { CreateEditBanqueComponent } from './pages/banque/create-edit-banque-component/create-edit-banque-component';
+import { ListBanqueComponent } from './pages/banque/list-banque-component/list-banque-component';
 import { BatimentComponent } from './pages/batiment/batiment.component';
 import { CreationBatimentComponent } from './pages/batiment/creation-batiment/creation-batiment.component';
 import { CategoryMenuComponent } from './pages/category-menu/category-menu.component';
@@ -12,6 +14,8 @@ import { CreateClasseComponent } from './pages/classe/create-classe/create-class
 import { CoefficientmatclasseComponent } from './pages/coefficientmatclasse/coefficientmatclasse/coefficientmatclasse.component';
 import { CreateCoefficientmatclasseComponent } from './pages/coefficientmatclasse/create-coefficientmatclasse/create-coefficientmatclasse.component';
 import { ConfigEtablissementComponent } from './pages/config-etablissement/config-etablissement.component';
+import { CreateEditDecoupageScolaireComponent } from './pages/decoupage-scolaire/create-edit-decoupage-scolaire-component/create-edit-decoupage-scolaire-component';
+import { DecoupageScolaireListComponent } from './pages/decoupage-scolaire/decoupage-scolaire-list-component/decoupage-scolaire-list-component';
 import { CreateMatiereAvecCoefficientComponent } from './pages/matiere/create-matiere-avec-coefficient/create-matiere-avec-coefficient.component';
 import { MatiereComponent } from './pages/matiere/matiere.component';
 import { CreationMenuComponent } from './pages/menu/creation-menu-component/creation-menu-component';
@@ -22,32 +26,32 @@ import { CreateNiveauEducationComponent } from './pages/niveau-education/create-
 import { NiveauEducationComponent } from './pages/niveau-education/niveau-education.component';
 import { CreateNiveauComponent } from './pages/niveau/create-niveau/create-niveau.component';
 import { ListNiveauComponent } from './pages/niveau/list-niveau/list-niveau.component';
+import { CreateEditPeriodeScolaireComponent } from './pages/periode-scolaire/create-edit-periode-scolaire-component/create-edit-periode-scolaire-component';
+import { PeriodeScolaireListComponent } from './pages/periode-scolaire/periode-scolaire-list-component/periode-scolaire-list-component';
 import { AjoutEditSalleComponent } from './pages/salle/ajout-edit-salle-component/ajout-edit-salle-component';
 import { SallesComponent } from './pages/salle/salles/salles.component';
 import { CreateSemestreComponent } from './pages/semestre/create-semestre/create-semestre.component';
+import { CreateSessionSemestreComponent } from './pages/semestre/create-session-semestre-component/create-session-semestre-component';
+import { DetailsSessionSemestresComponent } from './pages/semestre/details-session-semestres-component/details-session-semestres-component';
 import { EditerSessionSemestreComponent } from './pages/semestre/editer-session-semestre-component/editer-session-semestre-component';
 import { ListSessionSemestreComponent } from './pages/semestre/list-session-semestre-component/list-session-semestre-component';
 import { SemestreComponent } from './pages/semestre/semestre.component';
+import { CreateEditSerieComponent } from './pages/serie/create-edit-serie-component/create-edit-serie-component';
+import { ListeSerieComponent } from './pages/serie/liste-serie-component/liste-serie-component';
 import { CreateTarifComponent } from './pages/tarif/create-tarif/create-tarif.component';
 import { ListTarifComponent } from './pages/tarif/list-tarif/list-tarif.component';
+import { CreateEditTypeDepenseComponent } from './pages/type-depense/create-edit-type-depense-component/create-edit-type-depense-component';
+import { TypeDepenseComponent } from './pages/type-depense/type-depense-component/type-depense-component';
 import { CreateTypeDocumentComponent } from './pages/type-document/create-type-document/create-type-document.component';
 import { TypeDocumentsComponent } from './pages/type-document/type-documents/type-documents.component';
 import { TypePaiementComponent } from './pages/type-paiement/type-paiement.component';
+import { AddEditTypeContratComponent } from './pages/typecontrat/add-edit-type-contrat-component/add-edit-type-contrat-component';
+import { TypeContratComponent } from './pages/typecontrat/type-contrat-component/type-contrat-component';
+import { AddEditTypePersonnelComponent } from './pages/typepersonnel/add-edit-type-personnel-component/add-edit-type-personnel-component';
+import { TypePersonnelComponent } from './pages/typepersonnel/type-personnel-component/type-personnel-component';
 import { CreateTypeServiceOffertComponent } from './pages/typeservice/create-type-service-offert/create-type-service-offert.component';
 import { ListTypeServiceOffertComponent } from './pages/typeservice/list-type-service-offert/list-type-service-offert.component';
 import { ReferentielsComponent } from './referentiels.component';
-import { CreateSessionSemestreComponent } from './pages/semestre/create-session-semestre-component/create-session-semestre-component';
-import { DetailsSessionSemestresComponent } from './pages/semestre/details-session-semestres-component/details-session-semestres-component';
-import { TypeDepenseComponent } from './pages/type-depense/type-depense-component/type-depense-component';
-import { CreateEditTypeDepenseComponent } from './pages/type-depense/create-edit-type-depense-component/create-edit-type-depense-component';
-import { ListeSerieComponent } from './pages/serie/liste-serie-component/liste-serie-component';
-import { CreateEditSerieComponent } from './pages/serie/create-edit-serie-component/create-edit-serie-component';
-import { TypePersonnelComponent } from './pages/typepersonnel/type-personnel-component/type-personnel-component';
-import { AddEditTypePersonnelComponent } from './pages/typepersonnel/add-edit-type-personnel-component/add-edit-type-personnel-component';
-import { TypeContratComponent } from './pages/typecontrat/type-contrat-component/type-contrat-component';
-import { AddEditTypeContratComponent } from './pages/typecontrat/add-edit-type-contrat-component/add-edit-type-contrat-component';
-import { ListBanqueComponent } from './pages/banque/list-banque-component/list-banque-component';
-import { CreateEditBanqueComponent } from './pages/banque/create-edit-banque-component/create-edit-banque-component';
 
 export const REFERENTIELS_ROUTES: Routes = [
   {
@@ -325,6 +329,33 @@ export const REFERENTIELS_ROUTES: Routes = [
       {
         path: 'banque/edit/:uuid',
         component: CreateEditBanqueComponent
+      },
+
+      //
+      {
+        path: 'decoupages-scolaires',
+        component: DecoupageScolaireListComponent
+      },
+      {
+        path: 'decoupages-scolaires/create',
+        component: CreateEditDecoupageScolaireComponent
+      },
+      {
+        path: 'decoupages-scolaires/edit/:uuid',
+        component: CreateEditDecoupageScolaireComponent
+      },
+      //
+      {
+        path: 'periodes',
+        component: PeriodeScolaireListComponent
+      },
+      {
+        path: 'periodes/create',
+        component: CreateEditPeriodeScolaireComponent
+      },
+      {
+        path: 'periodes/edit/:uuid',
+        component: CreateEditPeriodeScolaireComponent
       },
 
       {
