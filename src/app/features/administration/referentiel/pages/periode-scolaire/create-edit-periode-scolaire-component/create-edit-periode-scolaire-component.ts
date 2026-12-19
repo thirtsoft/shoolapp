@@ -44,14 +44,14 @@ export class CreateEditPeriodeScolaireComponent implements OnInit {
     this.getDecoupageScolaireList();
     this.getCycleList();
     this.initializeForm(null);
-     if (this.periodeScolaireUuid != null && this.periodeScolaireUuid != undefined) {
+    if (this.periodeScolaireUuid != null && this.periodeScolaireUuid != undefined) {
       this.getPeriodeScolaire(this.periodeScolaireUuid);
       this.title = 'Modifier une période scolaire';
       this.isEdit = true;
     }
   }
 
- 
+
   getPeriodeScolaire(periodeScolaireUuid: string) {
     this.referentielService.recupererUneResourceUuId('periodes-scolaires', periodeScolaireUuid).subscribe({
       next: (data) => {
@@ -101,39 +101,75 @@ export class CreateEditPeriodeScolaireComponent implements OnInit {
   }
 
 
-  ajoutEditPeriodeScolaire() {
+  ajoutEditPeriodeScolaire(): void {
+
     const payload = this.periodeScolaireFormGroup.value;
+
     if (!this.isEdit) {
-      this.referentielService.creerUneRessource('periodes-scolaires', payload).subscribe({
-        next: (data) => {
-          if (data.statut === 'OK') {
-            this.toastService.success('succès', 'La période scolaire a été enregistrée avec succès !!! ');
+
+      this.referentielService.ajouterUneRessource('periodes-scolaires', payload).subscribe({
+
+        next: (response) => {
+
+          if (response.success) {
+
+            this.toastService.success(
+              'Succès', response.message
+            ?? 'La période scolaire a été enregistrée avec succès.'
+            );
+
             this.goBack();
-          } else if (data.statut === 'FAILED') {
-            this.toastService.error('error', 'Erreur lors de la création : ' + data.message);
           }
         },
-        error: (data) => {
-          console.log('error', 'Erreur lors de la création : ' + data.error);
-          this.toastService.error('error', 'Erreur lors de la création : ' + data.error);
-        }
-      });
-    } else {
-      this.referentielService.modifierUneRessourceUuid('periodes-scolaires', this.periodeScolaireUuid, payload).subscribe({
-        next: (data) => {
-          if (data.statut === 'OK') {
-            this.toastService.success('succès', 'La période scolaire a été modifiée avec succès !!! ');
-            this.goBack();
-          } else if (data.statut === 'FAILED') {
-            this.toastService.error('error', 'Erreur lors de la modification : ' + data.message);
-          }
-        },
-        error: (data) => {
-          console.log('error', 'Erreur lors de la création : ' + data.error);
-          this.toastService.error('error', 'Erreur lors de la modification : ' + data.error);
+
+        error: (error) => {
+
+          console.error(
+            'Erreur lors de la création de la période scolaire :',
+            error
+          );
+
+          const response = error?.error;
+
+          this.toastService.error(
+            'Erreur', response?.message
+          ?? 'Une erreur est survenue lors de la création de la période scolaire.'
+          );
         }
       });
 
+    } else {
+
+      this.referentielService.editerUneRessourceUuid('periodes-scolaires', this.periodeScolaireUuid, payload).subscribe({
+
+        next: (response) => {
+
+          if (response.success) {
+
+            this.toastService.success(
+              'Succès', response.message
+            ?? 'La période scolaire a été modifiée avec succès.'
+            );
+
+            this.goBack();
+          }
+        },
+
+        error: (error) => {
+
+          console.error(
+            'Erreur lors de la modification de la période scolaire :',
+            error
+          );
+
+          const response = error?.error;
+
+          this.toastService.error(
+            'Erreur', response?.message
+          ?? 'Une erreur est survenue lors de la modification de la période scolaire.'
+          );
+        }
+      });
     }
   }
 

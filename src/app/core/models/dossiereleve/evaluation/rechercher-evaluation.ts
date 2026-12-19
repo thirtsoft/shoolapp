@@ -1,6 +1,6 @@
 export interface RechercheEvaluation {
   etat?: number | null;
-  sessionSemestre?: number | null;
+  periodeScolaire?: string | null;
   anneeScolaire?: number | null;
   mois?: number | null;
   annee?: string | number | null;

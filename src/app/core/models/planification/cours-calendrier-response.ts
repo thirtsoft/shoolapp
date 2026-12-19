@@ -34,6 +34,7 @@ export interface ClasseResponse {
     id: number;
     classeUuid: string;
     libelle: string;
+    cycleId?: number;
 }
 
 export interface MatiereResponse {

@@ -8,10 +8,10 @@ import { DataResult } from '../../../../core/datamodel/data-model';
 import { AttendanceRecordResponse } from '../../../../core/models/dossiereleve/absence/attendance-record-response';
 import { FaireAppelRequest } from '../../../../core/models/dossiereleve/absence/faire-appel-request';
 import { DetailsEleveResponse, DossierDocumentsEleveResponse, DossierPaiementEleve, ListeResultatEleve, ParcoursScolaireEleve, PresenceEleve, RechercheFactureEleve, RecherchePresenceEleve, RechercheResultatEleve } from '../../../../core/models/dossiereleve/dossier-eleve';
-import { PieceJointeResponse } from '../../../../core/piecejointe/piece-jointe';
-import { ResponseMessage } from '../../../../core/response/response-message';
 import { EvaluationDetailResponse } from '../../../../core/models/dossiereleve/evaluation/evaluation-details-response';
 import { InscrireEleveServiceRequest, ServiceEleveResponse } from '../../../../core/models/dossiereleve/service-eleve-response';
+import { PieceJointeResponse } from '../../../../core/piecejointe/piece-jointe';
+import { ResponseMessage } from '../../../../core/response/response-message';
 
 @Injectable({
   providedIn: 'root'
@@ -329,16 +329,31 @@ export class DossierResourceService {
     return this.http.post<ResponseMessage>(url, resource, this.httpOptions);
   }
 
+  ajouterUneRessource<TRequest, TResponse = void>(endpoint: string, resource: TRequest) {
+    const url = `${this.baseUrl_1}/${endpoint}/save`;
+    return this.http.post<ApiResponse<TResponse>>(url, resource, this.httpOptions);
+  }
 
   updateUneReource(endpoint: string, id: number, value: any) {
     const url = `${this.baseUrl_1}/${endpoint}/update/${id}`;
     return this.http.put<ResponseMessage>(url, value);
   }
 
+  editerUneRessource<TRequest, TResponse = void>(endpoint: string, id: number, resource: TRequest) {
+    const url = `${this.baseUrl_1}/${endpoint}/update/${id}`;
+    return this.http.put<ApiResponse<TResponse>>(url, resource, this.httpOptions);
+  }
+
   updateNotesEvaluationsReource(endpoint: string, id: number, value: any) {
     const url = `${this.baseUrl_1}/${endpoint}/update/${id}/notes`;
     return this.http.put<ResponseMessage>(url, value);
   }
+
+  editerNotesRessource<TRequest, TResponse = void>(endpoint: string, id: number, resource: TRequest) {
+    const url = `${this.baseUrl_1}/${endpoint}/update/${id}/notes`;
+    return this.http.put<ApiResponse<TResponse>>(url, resource, this.httpOptions);
+  }
+
 
 
   createRessource<T>(endpoint: string, resource: T): Observable<DataResult<T>> {

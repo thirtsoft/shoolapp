@@ -6,6 +6,7 @@ import { environment } from '../../../../../environments/environment';
 import { DataResult } from '../../../../core/datamodel/data-model';
 import { ResponseMessage } from '../../../../core/response/response-message';
 import { AnneeScolaireEncoursResponse } from '../../../../core/models/referentiels/annee-scolaire-encours-response';
+import { ApiResponse } from '../../../../core/datamodel/api-response.model';
 
 @Injectable({
   providedIn: 'root'
@@ -88,9 +89,24 @@ export class ReferentielResourceService {
     return this.http.post<ResponseMessage>(url, resource, this.httpOptions);
   }
 
+  ajouterUneRessource<TRequest, TResponse = void>(endpoint: string, resource: TRequest) {
+    const url = `${this.referentielUrl}/${endpoint}/save`;
+    return this.http.post<ApiResponse<TResponse>>(url, resource, this.httpOptions);
+  }
+
   modifierUneRessource<T>(endpoint: string, id: number, resource: T) {
     const url = `${this.referentielUrl}/${endpoint}/update/${id}`;
     return this.http.put<ResponseMessage>(url, resource, this.httpOptions);
+  }
+  
+  editerUneRessource<TRequest, TResponse = void>(endpoint: string, id: number, resource: TRequest) {
+    const url = `${this.referentielUrl}/${endpoint}/update/${id}`;
+    return this.http.put<ApiResponse<TResponse>>(url, resource, this.httpOptions);
+  }
+
+  editerUneRessourceUuid<TRequest, TResponse = void>(endpoint: string, uuid: string, resource: TRequest) {
+    const url = `${this.referentielUrl}/${endpoint}/${uuid}`;
+    return this.http.put<ApiResponse<TResponse>>(url, resource, this.httpOptions);
   }
 
   modifierUneRessourceUuid<T>(endpoint: string, uuid: string, resource: T) {
@@ -103,9 +119,19 @@ export class ReferentielResourceService {
     return this.http.patch<ResponseMessage>(url, resource, this.httpOptions);
   }
 
+  modifierUnEtatResource<T>(endpoint: string, id: number, resource: Partial<T>): Observable<ApiResponse<void>> {
+    const url = `${this.referentielUrl}/${endpoint}/${id}/changeretat`;
+    return this.http.patch<ApiResponse<void>>(url, resource, this.httpOptions);
+  }
+
   supprimerUneResource<T>(endpoint: string, id: number) {
-    const url = `${this.referentielUrl}/${endpoint}/'delete'/${id}`;
+    const url = `${this.referentielUrl}/${endpoint}/delete/${id}`;
     return this.http.delete<ResponseMessage>(url, this.httpOptions);
+  }
+
+  supprimerResource(endpoint: string, id: number): Observable<ApiResponse<void>> {
+    const url = `${this.referentielUrl}/${endpoint}/delete/${id}`;
+    return this.http.delete<ApiResponse<void>>(url, this.httpOptions);
   }
 
   /**************   Livre    ***** ******/
