@@ -6,6 +6,7 @@ export interface RechercheAbsence {
   mois?: number | null;
   annee?: string | number | null;
   status?: string | null;
+  periodeScolaireUuid?: string | null;
 
 }
 

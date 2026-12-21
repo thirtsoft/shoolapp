@@ -371,9 +371,15 @@ export class DossierResourceService {
     return this.http.post<ResponseMessage>(url, this.httpOptions);
   }
 
-  genererUneResourceClasse<T>(endpoint: string, resource: Partial<T>) {
+  /*  genererUneResourceClasse<T>(endpoint: string, resource: Partial<T>) {
+     const url = `${this.baseUrl_1}/${endpoint}/generer/classe`;
+     return this.http.post<any>(url, resource, this.httpOptions);
+   }
+  */
+
+  genererUneResourceClasse<TRequest, TResponse = void>(endpoint: string, resource: TRequest) {
     const url = `${this.baseUrl_1}/${endpoint}/generer/classe`;
-    return this.http.post<any>(url, resource, this.httpOptions);
+    return this.http.post<ApiResponse<TResponse>>(url, resource, this.httpOptions);
   }
 
   updateResource<T>(endpoint: string, id: number, resource: Partial<T>): Observable<T> {
@@ -387,10 +393,16 @@ export class DossierResourceService {
     return this.http.delete<ResponseMessage>(url, this.httpOptions);
   }
 
-  faireAppel(request: FaireAppelRequest): Observable<any> {
+  faireAppelV1(request: FaireAppelRequest): Observable<any> {
     const url = `${this.baseUrl_1}/attendancerecord/enseignant/faire-appel`;
     return this.http.post<any>(url, request);
   }
+
+  faireAppel<TRequest, TResponse = void>(endpoint: string, resource: TRequest) {
+    const url = `${this.baseUrl_1}/${endpoint}/enseignant/faire-appel`;
+    return this.http.post<ApiResponse<TResponse>>(url, resource);
+  }
+
 
   getAppelDuJour(courseId: number, attendanceDate: string): Observable<AttendanceRecordResponse[]> {
     return this.getResourceList(`attendancerecord/course/${courseId}/date/${attendanceDate}`);

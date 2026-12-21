@@ -3,19 +3,16 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
+
 import { GenerationBulletinClasse } from '../../../../../../core/models/dossiereleve/bulletin/generation-bulletin-classe';
 import { ClasseResponse } from '../../../../../../core/models/planification/cours-calendrier-response';
 import { AnneeScolaire } from '../../../../../../core/models/referentiels/annee-scolaire';
-import { SessionSemestre } from '../../../../../../core/models/referentiels/session-semestre';
+import { PeriodeScolaireList } from '../../../../../../core/models/referentiels/periode-scolaire-list-response';
+
 import { PlanificationResourceService } from '../../../../planification/services/planification-resource.service';
 import { ReferentielResourceService } from '../../../../referentiel/service/referentiel-resource.service';
 import { DossierResourceService } from '../../../service/dossier-resource.service';
 
-
-interface Mois {
-  id: number;
-  libelle: string;
-}
 
 @Component({
   selector: 'app-generer-bulletin-classe',
@@ -27,13 +24,20 @@ interface Mois {
 export class GenererBulletinClasseComponent implements OnInit {
 
   errorMessage?: string;
-  classList?: ClasseResponse[] = [];
-  sessionSemestreList: SessionSemestre[] = [];
-  anneeScolaireList?: AnneeScolaire[] = [];
-  selectedClasse: any;
-  selectedSemestre: any;
-  selectedAnneeScolaire: any;
-  title = "Générer les bulletins pour une classe";
+
+  classList: ClasseResponse[] = [];
+
+  periodScolaireList: PeriodeScolaireList[] = [];
+
+  anneeScolaireList: AnneeScolaire[] = [];
+
+  selectedClasse: number | null = null;
+
+  selectedPeriodeScolaire: string | null = null;
+
+  selectedAnneeScolaire: number | null = null;
+
+  title = 'Générer les bulletins pour une classe';
 
   private readonly dossierResource = inject(DossierResourceService);
   private readonly referentielResource = inject(ReferentielResourceService);
@@ -42,87 +46,222 @@ export class GenererBulletinClasseComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly planificationResource = inject(PlanificationResourceService);
 
+
   ngOnInit(): void {
     this.chargerLesDonnees();
   }
 
-  private chargerLesDonnees() {
-    this.referentielResource.getResourceList('sessionsemestre').pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (data: any) => {
-        this.sessionSemestreList = data;
-      }
-    });
 
-    this.planificationResource.getClassesDisponiblesPourAnneeScolaire().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (data: any) => this.classList = data
-    });
+  private chargerLesDonnees(): void {
 
-    this.referentielResource.getResourceList('anneescolaire').pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (data: any) => this.anneeScolaireList = data
-    });
+    this.planificationResource
+      .getClassesDisponiblesPourAnneeScolaire()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data: ClasseResponse[]) => {
+          this.classList = data ?? [];
+        },
+        error: () => {
+          this.classList = [];
+          this.toastService.error(
+            'Erreur',
+            'Impossible de charger les classes.'
+          );
+        }
+      });
+
+
+    this.referentielResource
+      .getResourceList('anneescolaire')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data: any[]) => {
+          this.anneeScolaireList = data ?? [];
+        },
+        error: () => {
+          this.anneeScolaireList = [];
+          this.toastService.error(
+            'Erreur',
+            'Impossible de charger les années scolaires.'
+          );
+        }
+      });
   }
 
 
   getSelectedClasseName(): string {
-    const classe = this.classList?.find(s => Number(s.id) === Number(this.selectedClasse));
+    const classe = this.classList.find(
+      item => Number(item.id) === Number(this.selectedClasse)
+    );
+
     return classe?.libelle || '';
   }
 
-  getSelectedSemestreName(): string {
-    const semestre = this.sessionSemestreList?.find(s => Number(s.id) === Number(this.selectedSemestre));
-    return semestre?.semestre || '';
+
+  onClasseSelected(): void {
+
+    this.selectedPeriodeScolaire = null;
+
+    this.periodScolaireList = [];
+
+    if (!this.selectedClasse) {
+      return;
+    }
+
+    const classe = this.classList.find(
+      item => Number(item.id) === Number(this.selectedClasse)
+    );
+
+    if (!classe) {
+      return;
+    }
+
+    if (!classe.cycleId) {
+      this.toastService.warning(
+        'Attention',
+        'Le cycle de la classe sélectionnée est introuvable.'
+      );
+      return;
+    }
+
+    this.getPeriodeScolaireByCycleId(classe.cycleId);
   }
 
+
+  private getPeriodeScolaireByCycleId(cycleId: number): void {
+
+    this.referentielResource
+      .getResourceListByElement(
+        'periodes-scolaires-par-cylce',
+        cycleId
+      )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data) => {
+          this.periodScolaireList = (data as PeriodeScolaireList[]) ?? [];
+
+          if (this.periodScolaireList.length === 0) {
+            this.toastService.info(
+              'Information',
+              'Aucune période scolaire n\'est disponible pour le cycle de cette classe.'
+            );
+          }
+        },
+
+        error: (error) => {
+
+          console.error(
+            'Erreur lors du chargement des périodes scolaires :',
+            error
+          );
+
+          this.periodScolaireList = [];
+          this.selectedPeriodeScolaire = null;
+
+          this.toastService.error(
+            'Erreur',
+            'Impossible de charger les périodes scolaires.'
+          );
+        }
+      });
+  }
+
+
+  getSelectedPeriodeScolaireName(): string {
+
+    const periode = this.periodScolaireList.find(
+      item => String(item.uuid) === String(this.selectedPeriodeScolaire)
+    );
+
+    if (!periode) {
+      return '';
+    }
+
+    return periode.decoupageCode ?? '';
+  }
+
+
   getSelectedAnneeName(): string {
-    const annee = this.anneeScolaireList?.find(a => Number(a.id) === Number(this.selectedAnneeScolaire));
+    const annee = this.anneeScolaireList.find(
+      item => Number(item.id) === Number(this.selectedAnneeScolaire)
+    );
     return annee?.libelle || '';
   }
 
-  onClasseSelected() {
-    console.log('selectedTypeService', this.selectedClasse);
-  }
-
-  onSemestreSelected() {
-    console.log('selectedMois', this.selectedSemestre);
-  }
-
-  onAnneeScolaireSelected() {
-    console.log('selectedAnnee', this.selectedAnneeScolaire);
+  onPeriodeScolaireSelected(): void {
+    console.log(
+      'Période scolaire sélectionnée :',
+      this.selectedPeriodeScolaire
+    );
   }
 
 
+  onAnneeScolaireSelected(): void {
+    console.log(
+      'Année scolaire sélectionnée :',
+      this.selectedAnneeScolaire
+    );
+  }
 
+  genererBulletinPourUneClasse(): void {
 
-  genererBulletinPourUneClasse() {
-    console.info("Classe selected", this.selectedClasse);
-    console.info("semestre selected", this.selectedSemestre);
-    console.info("annee scolaire selected", this.selectedAnneeScolaire);
+    if (
+      !this.selectedClasse ||
+      !this.selectedPeriodeScolaire ||
+      !this.selectedAnneeScolaire
+    ) {
+      this.toastService.warning(
+        'Attention',
+        'Veuillez renseigner tous les champs obligatoires.'
+      );
+      return;
+    }
+
     const payload: GenerationBulletinClasse = {
       classe: this.selectedClasse,
       anneeScolaire: this.selectedAnneeScolaire,
-      sessionSemestre: this.selectedSemestre
-    }
-    console.log('payload', payload);
-    this.dossierResource.genererUneResourceClasse('bulletin', payload).subscribe({
-      next: (data) => {
-        if (data) {
-          this.toastService.success('succès', 'Les bulletins pour cette classe ont a été enregistrées avec succès !!! ');
-          this.goBack();
-        } else if (!data) {
-          this.toastService.error('error', 'Erreur lors de la création : ' + data.message);
+      periodeScolaireUuid: this.selectedPeriodeScolaire
+    };
+
+    this.dossierResource
+      .genererUneResourceClasse('bulletin', payload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+
+        next: (response) => {
+
+          if (response.success) {
+            this.toastService.success(
+              'Succès',
+              response.message ??
+              'Les bulletins pour cette classe ont été enregistrés avec succès.'
+            );
+
+            this.goBack();
+          }
+
+        },
+
+        error: (error) => {
+
+          console.error(
+            'Erreur lors de la génération des bulletins :',
+            error
+          );
+
+          const response = error?.error;
+
+          this.toastService.error(
+            'Erreur',
+            response?.message ||
+            error?.message ||
+            'Erreur lors de la génération des bulletins.'
+          );
         }
-      },
-      error: (data) => {
-        console.log('error', 'Erreur lors de la création : ' + data.error);
-        this.toastService.error('error', 'Erreur lors de la création : ' + data.error);
-      }
-    });
-
+      });
   }
 
-  goBack() {
-    void this.router.navigate(['admin/dossier-eleve/bulletin'])
+  goBack(): void {
+    void this.router.navigate(['admin/dossier-eleve/bulletin']);
   }
-
-
 }

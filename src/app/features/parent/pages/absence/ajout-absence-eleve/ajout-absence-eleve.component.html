@@ -1,7 +1,4 @@
 <div class="absence-page">
-  <!-- ========================================================= -->
-  <!-- HEADER -->
-  <!-- ========================================================= -->
   <div class="page-header">
     <div class="page-header-left">
       <button type="button" class="btn-back" (click)="goBack()" title="Retour">
@@ -24,17 +21,11 @@
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- FORMULAIRE -->
-  <!-- ========================================================= -->
   <form
     [formGroup]="attendanceRecordFormGroup"
     (ngSubmit)="ajouterEditAbsence()"
     class="absence-form"
   >
-    <!-- ======================================================= -->
-    <!-- ÉLÈVE CONCERNÉ -->
-    <!-- ======================================================= -->
     <div class="form-card">
       <div class="card-header">
         <div class="card-header-icon">
@@ -77,9 +68,6 @@
       </div>
     </div>
 
-    <!-- ======================================================= -->
-    <!-- INFORMATIONS ASSIDUITÉ -->
-    <!-- ======================================================= -->
     <div class="form-card">
       <div class="card-header">
         <div class="card-header-icon">
@@ -88,14 +76,57 @@
 
         <div>
           <h3>Informations de l'assiduité</h3>
-          <p>Indiquez la date, la situation et le cours concerné</p>
+          <p>Indiquez la période, la date, la situation et le cours concerné</p>
         </div>
       </div>
 
       <div class="form-grid">
-        <!-- =================================================== -->
-        <!-- DATE -->
-        <!-- =================================================== -->
+        <div class="form-group">
+          <label class="form-label" for="periodeScolaireUuid">
+            Période scolaire
+            <span class="text-danger">*</span>
+          </label>
+
+          <div class="input-icon-wrapper">
+            <i class="fas fa-calendar-days"></i>
+
+            <select
+              id="periodeScolaireUuid"
+              class="form-select"
+              formControlName="periodeScolaireUuid"
+            >
+              <option [ngValue]="null">— Sélectionnez une période —</option>
+
+              @for (periode of periodeScolaireList; track periode.uuid) {
+                <option [ngValue]="periode.uuid">
+                   {{ periode.decoupageLibelle }}
+                </option>
+              }
+            </select>
+          </div>
+
+          @if (periodeScolaireList.length === 0) {
+            <div class="text-muted small mt-2">
+              <i class="fas fa-info-circle me-1"></i>
+              Aucune période scolaire disponible pour la classe de votre enfant.
+            </div>
+          }
+
+          @if (
+            attendanceRecordFormGroup.get('periodeScolaireUuid')?.invalid &&
+            attendanceRecordFormGroup.get('periodeScolaireUuid')?.touched
+          ) {
+            <div class="text-danger small mt-1">La période scolaire est obligatoire.</div>
+          }
+
+          @if (attendanceRecordId) {
+            <div class="text-muted small mt-2">
+              <i class="fas fa-lock me-1"></i>
+              La période scolaire d'une déclaration existante ne peut pas être modifiée.
+            </div>
+          }
+        </div>
+
         <div class="form-group">
           <label class="form-label" for="attendanceDate">
             Date
@@ -121,9 +152,6 @@
           }
         </div>
 
-        <!-- =================================================== -->
-        <!-- SITUATION -->
-        <!-- =================================================== -->
         <div class="form-group">
           <label class="form-label" for="attendanceStatus">
             Situation
@@ -153,10 +181,6 @@
         </div>
       </div>
 
-      <!-- ===================================================== -->
-      <!-- COURS -->
-      <!-- TOUJOURS AFFICHÉ -->
-      <!-- ===================================================== -->
       <div class="form-group course-field">
         <label class="form-label" for="courseId">
           Cours concerné
@@ -192,7 +216,6 @@
           </select>
         </div>
 
-        <!-- Aucun cours -->
         @if (attendanceRecordFormGroup.get('attendanceDate')?.value && coursList.length === 0) {
           <div class="text-muted small mt-2">
             <i class="fas fa-info-circle me-1"></i>
@@ -201,7 +224,6 @@
           </div>
         }
 
-        <!-- Validation -->
         @if (
           attendanceRecordFormGroup.get('courseId')?.invalid &&
           attendanceRecordFormGroup.get('courseId')?.touched
@@ -211,9 +233,6 @@
       </div>
     </div>
 
-    <!-- ========================================================= -->
-    <!-- INFORMATIONS RETARD -->
-    <!-- ========================================================= -->
     @if (attendanceRecordFormGroup.get('attendanceStatus')?.value === 'RETARD') {
       <div class="form-card retard-card">
         <div class="card-header">
@@ -227,13 +246,8 @@
           </div>
         </div>
 
-        <!-- =================================================== -->
-        <!-- 3 CHAMPS SUR LA MÊME LIGNE -->
-        <!-- =================================================== -->
         <div class="form-grid retard-fields">
-          <!-- ================================================ -->
           <!-- HEURE PRÉVUE -->
-          <!-- ================================================ -->
           <div class="form-group">
             <label class="form-label" for="expectedTime"> Heure prévue </label>
 
@@ -250,9 +264,6 @@
             </div>
           </div>
 
-          <!-- ================================================ -->
-          <!-- HEURE D'ARRIVÉE -->
-          <!-- ================================================ -->
           <div class="form-group">
             <label class="form-label" for="arrivalTime">
               Heure d'arrivée
@@ -279,9 +290,7 @@
             }
           </div>
 
-          <!-- ================================================ -->
           <!-- MINUTES DE RETARD -->
-          <!-- ================================================ -->
           <div class="form-group">
             <label class="form-label" for="lateMinutes"> Minutes de retard </label>
 
@@ -302,9 +311,6 @@
       </div>
     }
 
-    <!-- ========================================================= -->
-    <!-- JUSTIFICATION -->
-    <!-- ========================================================= -->
     <div class="form-card">
       <div class="card-header">
         <div class="card-header-icon">
@@ -330,9 +336,6 @@
       </div>
     </div>
 
-    <!-- ========================================================= -->
-    <!-- ACTIONS -->
-    <!-- ========================================================= -->
     <div class="form-actions">
       <button type="button" class="btn btn-secondary" (click)="goBack()">
         <i class="fas fa-times me-1"></i>

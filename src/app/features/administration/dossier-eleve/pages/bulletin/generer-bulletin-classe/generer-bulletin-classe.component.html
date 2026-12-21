@@ -1,51 +1,74 @@
 <div class="page-wrapper">
   <div class="content container-fluid">
+
     <!-- Page Header -->
     <div class="page-header">
       <div class="row align-items-center">
         <div class="col-sm-12">
           <h3 class="page-title">{{ title }}</h3>
+
           <p class="text-muted mt-1 mb-0">
-            <i class="fas fa-file-alt me-1"></i> Génération des bulletins par classe
+            <i class="fas fa-file-alt me-1"></i>
+            Génération des bulletins par classe
           </p>
         </div>
       </div>
     </div>
 
+
     <div class="badge-container">
       <span class="badge badge-primary">
-        <i class="fas fa-plus-circle me-1"></i> Génération de bulletins
+        <i class="fas fa-plus-circle me-1"></i>
+        Génération de bulletins
       </span>
     </div>
 
+
     <div class="row">
       <div class="col-12">
+
         <div class="card">
           <div class="card-body p-4 p-md-5">
+
+            <!-- Étapes -->
             <div class="step-indicator-wrapper">
               <div class="step-indicator">
-                <button type="button" class="btn btn-outline-secondary btn-back" (click)="goBack()">
+
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary btn-back"
+                  (click)="goBack()"
+                >
                   <i class="fas fa-arrow-left"></i>
                   Retour
                 </button>
+
                 <div class="step active">
                   <span class="step-number">1</span>
                   <span class="step-label">Sélection</span>
                 </div>
+
                 <div class="step-line"></div>
+
                 <div class="step">
                   <span class="step-number">2</span>
                   <span class="step-label">Génération</span>
                 </div>
+
               </div>
             </div>
 
+
             <form (ngSubmit)="genererBulletinPourUneClasse()">
+
+              <!-- Classe -->
               <div class="form-group">
+
                 <label class="form-label">
                   Classe <span class="text-danger">*</span>
                   <i class="fas fa-chalkboard-user ms-1 text-muted"></i>
                 </label>
+
                 <select
                   class="form-select"
                   name="classe"
@@ -53,103 +76,239 @@
                   (change)="onClasseSelected()"
                   required
                 >
-                  <option value="" disabled selected>— Sélectionnez une classe —</option>
-                  @for (item of classList; track item.id) {
-                    <option [ngValue]="item.id">{{ item?.libelle }}</option>
-                  }
-                </select>
-                @if (!selectedClasse) {
-                  <small class="form-text text-muted"
-                    >Choisissez la classe pour générer les bulletins</small
+
+                  <option
+                    [ngValue]="null"
+                    disabled
                   >
+                    — Sélectionnez une classe —
+                  </option>
+
+                  @for (item of classList; track item.id) {
+
+                    <option [ngValue]="item.id">
+                      {{ item.libelle }}
+                    </option>
+
+                  }
+
+                </select>
+
+                @if (!selectedClasse) {
+
+                  <small class="form-text text-muted">
+                    Choisissez la classe pour générer les bulletins
+                  </small>
+
                 }
+
               </div>
 
+
+              <!-- Période scolaire + Année scolaire -->
               <div class="two-columns-row">
+
+                <!-- Période scolaire -->
                 <div class="form-group">
+
                   <label class="form-label">
-                    Semestre <span class="text-danger">*</span>
+                    Période scolaire
+                    <span class="text-danger">*</span>
+
                     <i class="fas fa-book-open ms-1 text-muted"></i>
                   </label>
+
                   <select
                     class="form-select"
-                    name="sessionSemestre"
+                    name="periodeScolaire"
+                    [(ngModel)]="selectedPeriodeScolaire"
+                    (change)="onPeriodeScolaireSelected()"
+                    [disabled]="!selectedClasse || periodScolaireList.length === 0"
                     required
-                    [(ngModel)]="selectedSemestre"
-                    (change)="onSemestreSelected()"
                   >
-                    <option value="" disabled selected>— Sélectionnez un semestre —</option>
-                    @for (item of sessionSemestreList; track item.id) {
-                      <option [ngValue]="item.id">
-                        {{ item.semestre }} - {{ item.anneeScolaire }}
+
+                    <option
+                      [ngValue]="null"
+                      disabled
+                    >
+                      — Sélectionnez une période scolaire —
+                    </option>
+
+                    @for (
+                      item of periodScolaireList;
+                      track item.uuid
+                    ) {
+
+                      <option [ngValue]="item.uuid">
+                        {{ item.decoupageCode }} - {{ item.decoupageLibelle }} - {{ item.cycleCode }}
                       </option>
+
                     }
+
+
                   </select>
+
+                  @if (
+                    selectedClasse &&
+                    periodScolaireList.length === 0
+                  ) {
+
+                    <small class="form-text text-muted">
+                      Aucune période scolaire disponible pour le cycle de cette classe.
+                    </small>
+
+                  }
+
                 </div>
 
+
+                <!-- Année scolaire -->
                 <div class="form-group">
+
                   <label class="form-label">
-                    Année scolaire <span class="text-danger">*</span>
+                    Année scolaire
+                    <span class="text-danger">*</span>
+
                     <i class="fas fa-calendar-alt ms-1 text-muted"></i>
                   </label>
+
                   <select
                     class="form-select"
                     name="annee"
-                    required
                     [(ngModel)]="selectedAnneeScolaire"
                     (change)="onAnneeScolaireSelected()"
+                    required
                   >
-                    <option value="" disabled selected>— Sélectionnez une année —</option>
-                    @for (item of anneeScolaireList; track item.id) {
-                      <option [ngValue]="item.id">{{ item?.libelle }}</option>
+
+                    <option
+                      [ngValue]="null"
+                      disabled
+                    >
+                      — Sélectionnez une année —
+                    </option>
+
+                    @for (
+                      item of anneeScolaireList;
+                      track item.id
+                    ) {
+
+                      <option [ngValue]="item.id">
+                        {{ item.libelle }}
+                      </option>
+
                     }
+
                   </select>
+
                 </div>
+
               </div>
 
-              @if (selectedClasse && selectedSemestre && selectedAnneeScolaire) {
+
+              <!-- Récapitulatif -->
+              @if (
+                selectedClasse &&
+                selectedPeriodeScolaire &&
+                selectedAnneeScolaire
+              ) {
+
                 <div class="recap-card">
+
                   <div class="d-flex align-items-center gap-3">
+
                     <div class="recap-icon">
                       <i class="fas fa-file-alt"></i>
                     </div>
+
                     <div class="recap-content">
-                      <span class="recap-label">Récapitulatif</span>
-                      <span class="recap-value">
-                        Génération des bulletins pour la classe
-                        <strong>{{ getSelectedClasseName() }}</strong> au semestre
-                        <strong>{{ getSelectedSemestreName() }}</strong> de l'année
-                        <strong>{{ getSelectedAnneeName() }}</strong>
+
+                      <span class="recap-label">
+                        Récapitulatif
                       </span>
+
+                      <span class="recap-value">
+
+                        Génération des bulletins pour la classe
+
+                        <strong>
+                          {{ getSelectedClasseName() }}
+                        </strong>
+
+                        pour la période
+
+                        <strong>
+                          {{ getSelectedPeriodeScolaireName() }}
+                        </strong>
+
+                        de l'année
+
+                        <strong>
+                          {{ getSelectedAnneeName() }}
+                        </strong>
+
+                      </span>
+
                     </div>
+
                   </div>
+
                 </div>
+
               }
 
+
+              <!-- Actions -->
               <div class="form-actions">
-                <button type="button" class="btn btn-secondary" (click)="goBack()">
-                  <i class="fas fa-times me-2"></i>Annuler
+
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  (click)="goBack()"
+                >
+                  <i class="fas fa-times me-2"></i>
+                  Annuler
                 </button>
+
+
                 <button
                   type="submit"
                   class="btn btn-primary"
-                  [disabled]="!selectedClasse || !selectedSemestre || !selectedAnneeScolaire"
+                  [disabled]="
+                    !selectedClasse ||
+                    !selectedPeriodeScolaire ||
+                    !selectedAnneeScolaire
+                  "
                 >
-                  <i class="fas fa-download me-2"></i>Générer les bulletins
+                  <i class="fas fa-download me-2"></i>
+                  Générer les bulletins
                 </button>
+
               </div>
 
-              <div class="alert-help mt-4" role="alert">
+
+              <!-- Information -->
+              <div
+                class="alert-help mt-4"
+                role="alert"
+              >
                 <i class="fas fa-info-circle me-2"></i>
+
                 <span>
-                  Les bulletins seront générés pour tous les élèves de la classe sélectionnée, avec
-                  l'ensemble des notes et appréciations du semestre et de l'année scolaire choisis.
+                  Les bulletins seront générés pour tous les élèves
+                  de la classe sélectionnée, avec l'ensemble des notes
+                  et appréciations de la période scolaire et de l'année
+                  scolaire choisies.
                 </span>
+
               </div>
+
             </form>
+
           </div>
         </div>
+
       </div>
     </div>
+
   </div>
 </div>

@@ -6,14 +6,12 @@ import { GenericTableDossierComponent } from '../../../../../../core/generic/gen
 
 import { RechercheEvaluation } from '../../../../../../core/models/dossiereleve/evaluation/rechercher-evaluation';
 import { ListeClasse } from '../../../../../../core/models/referentiels/classe';
-import { SessionSemestre } from '../../../../../../core/models/referentiels/session-semestre';
 
 import { CommonService } from '../../../../../../core/services/common.service';
 
 import { PlanificationResourceService } from '../../../../planification/services/planification-resource.service';
 
 import { ReferentielResourceService } from '../../../../referentiel/service/referentiel-resource.service';
-import { ReferentielService } from '../../../../referentiel/service/referentiel.service';
 
 import { ClasseResponse } from '../../../../../../core/models/planification/cours-calendrier-response';
 import { DossierResourceService } from '../../../service/dossier-resource.service';
@@ -51,8 +49,6 @@ export class ListEvaluationComponent implements OnInit {
 
   matieresList: any[] = [];
   classesList: ClasseResponse[] = [];
-
-  sessionSemestreList: SessionSemestre[] = [];
 
   periodesScolairesList: PeriodeScolaireList[] = [];
 
