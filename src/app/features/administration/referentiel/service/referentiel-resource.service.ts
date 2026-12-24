@@ -98,7 +98,7 @@ export class ReferentielResourceService {
     const url = `${this.referentielUrl}/${endpoint}/update/${id}`;
     return this.http.put<ResponseMessage>(url, resource, this.httpOptions);
   }
-  
+
   editerUneRessource<TRequest, TResponse = void>(endpoint: string, id: number, resource: TRequest) {
     const url = `${this.referentielUrl}/${endpoint}/update/${id}`;
     return this.http.put<ApiResponse<TResponse>>(url, resource, this.httpOptions);
@@ -108,6 +108,17 @@ export class ReferentielResourceService {
     const url = `${this.referentielUrl}/${endpoint}/${uuid}`;
     return this.http.put<ApiResponse<TResponse>>(url, resource, this.httpOptions);
   }
+
+  createUneRessource<TRequest, TResponse = void>(endpoint: string, resource: TRequest) {
+    const url = `${this.referentielUrl}/${endpoint}/save`;
+    return this.http.post<ApiResponse<TResponse>>(url, resource, this.httpOptions);
+  }
+
+  updateUneRessourceByUuid<TRequest, TResponse = void>(endpoint: string, uuid: string, resource: TRequest) {
+    const url = `${this.referentielUrl}/${endpoint}/update/${uuid}`;
+    return this.http.patch<ApiResponse<TResponse>>(url, resource, this.httpOptions);
+  }
+
 
   modifierUneRessourceUuid<T>(endpoint: string, uuid: string, resource: T) {
     const url = `${this.referentielUrl}/${endpoint}/update/${uuid}`;

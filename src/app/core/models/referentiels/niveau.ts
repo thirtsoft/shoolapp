@@ -5,6 +5,5 @@ export interface Niveau {
 
   cycleId?: number;
 
-  ecole?: number;
-
+  codeCycle?: string; 
 }

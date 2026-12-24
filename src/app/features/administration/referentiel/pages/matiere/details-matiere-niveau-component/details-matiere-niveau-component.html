@@ -1,0 +1,508 @@
+<div class="page-container">
+
+  <!-- =========================================================
+       EN-TÊTE
+  ========================================================== -->
+  <div class="page-header">
+
+    <div class="header-main">
+
+      <div class="page-icon">
+        <span>▮▮</span>
+      </div>
+
+      <div class="header-content">
+
+        <div class="breadcrumb">
+          <span>Référentiel</span>
+          <span class="breadcrumb-separator">›</span>
+          <span>Matières</span>
+          <span class="breadcrumb-separator">›</span>
+          <strong>Détails</strong>
+        </div>
+
+        <h1>Détails de la matière-niveau</h1>
+
+        <p>
+          Informations complètes sur l'association matière-niveau
+        </p>
+
+      </div>
+
+    </div>
+
+    <button
+      type="button"
+      class="back-button"
+      (click)="goBack()">
+
+      <span class="back-arrow">←</span>
+      <span>Retour à la liste</span>
+
+    </button>
+
+  </div>
+
+
+  @if (detailsMatiereNiveau) {
+
+    <!-- =========================================================
+         INFORMATIONS GÉNÉRALES
+    ========================================================== -->
+    <section class="content-card general-card">
+
+      <div class="section-title-bar">
+
+        <div class="section-title-icon">
+          i
+        </div>
+
+        <h2>Informations générales</h2>
+
+      </div>
+
+
+      <div class="general-content">
+
+        <!-- MATIÈRE -->
+        <div class="general-item general-item-matiere">
+
+          <div class="general-icon subject-icon">
+            ●
+          </div>
+
+          <div class="general-data">
+
+            <span class="general-label">
+              Matière
+            </span>
+
+            <span class="general-value">
+              {{ detailsMatiereNiveau.matiereCode }}
+              -
+              {{ detailsMatiereNiveau.matiereLibelle }}
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <!-- NIVEAU -->
+        <div class="general-item">
+
+          <div class="general-data">
+
+            <span class="general-label">
+              Niveau
+            </span>
+
+            <span class="general-value">
+              {{ detailsMatiereNiveau.niveauLibelle }}
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <!-- BARÈME -->
+        <div class="general-item">
+
+          <div class="general-data">
+
+            <span class="general-label">
+              Barème
+            </span>
+
+            @if (detailsMatiereNiveau.bareme !== null) {
+
+              <span class="general-value">
+                {{ detailsMatiereNiveau.bareme }}
+              </span>
+
+            } @else {
+
+              <span class="general-value undefined-value">
+                Non défini
+              </span>
+
+            }
+
+          </div>
+
+        </div>
+
+
+        <!-- STATUT -->
+        <div class="general-item status-item">
+
+          <div class="general-data">
+
+            <span class="general-label">
+              Statut
+            </span>
+
+            <span
+              class="status-badge"
+              [class.active]="detailsMatiereNiveau.actif === 1"
+              [class.inactive]="detailsMatiereNiveau.actif !== 1">
+
+              <span class="status-check">
+                {{ detailsMatiereNiveau.actif === 1 ? '✓' : '×' }}
+              </span>
+
+              {{ detailsMatiereNiveau.actif === 1 ? 'Active' : 'Inactive' }}
+
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =========================================================
+         COMPOSANTES DE LA MATIÈRE
+    ========================================================== -->
+    <section class="content-card components-card">
+
+      <div class="section-title-bar">
+
+        <div class="section-title-icon puzzle-icon">
+          ✚
+        </div>
+
+        <h2>Composantes de la matière</h2>
+
+        <span class="section-count">
+
+          {{ detailsMatiereNiveau.composanteMatiereListDTOList.length || 0 }}
+
+          composante{{
+            (detailsMatiereNiveau.composanteMatiereListDTOList.length || 0) > 1
+              ? 's'
+              : ''
+          }}
+
+        </span>
+
+      </div>
+
+
+      @if (
+        detailsMatiereNiveau.composanteMatiereListDTOList &&
+        detailsMatiereNiveau.composanteMatiereListDTOList.length > 0
+      ) {
+
+        <div class="table-container">
+
+          <table class="components-table">
+
+            <thead>
+              <tr>
+
+                <th class="order-column">
+                  #
+                </th>
+
+                <th>
+                  Code
+                </th>
+
+                <th>
+                  Libellé
+                </th>
+
+                <th>
+                  Barème
+                </th>
+
+                <th>
+                  Ordre
+                </th>
+
+                <th>
+                  Statut
+                </th>
+
+                <th class="actions-column">
+                  Actions
+                </th>
+
+              </tr>
+            </thead>
+
+
+            <tbody>
+
+              @for (
+                composante of detailsMatiereNiveau.composanteMatiereListDTOList;
+                track composante.uuid;
+                let index = $index
+              ) {
+
+                <tr>
+
+                  <td class="order-cell">
+                    {{ index + 1 }}
+                  </td>
+
+                  <td>
+                    <span class="code-badge">
+                      {{ composante.code }}
+                    </span>
+                  </td>
+
+                  <td class="libelle-cell">
+                    {{ composante.libelle }}
+                  </td>
+
+                  <td>
+
+                    @if (composante.bareme !== null) {
+
+                      <span class="bareme-value">
+                        {{ composante.bareme }}
+                      </span>
+
+                    } @else {
+
+                      <span class="empty-value">
+                        —
+                      </span>
+
+                    }
+
+                  </td>
+
+                  <td>
+                    {{ composante.ordre }}
+                  </td>
+
+                  <td>
+
+                    <span
+                      class="table-status"
+                      [class.active]="composante.actif === 1"
+                      [class.inactive]="composante.actif !== 1">
+
+                      <span class="status-small-dot"></span>
+
+                      {{ composante.actif === 1 ? 'Active' : 'Inactive' }}
+
+                    </span>
+
+                  </td>
+
+                  <td class="actions-cell">
+
+                    <button
+                      type="button"
+                      class="action-button edit-button"
+                      title="Modifier">
+
+                      ✎
+
+                    </button>
+
+                    <button
+                      type="button"
+                      class="action-button delete-button"
+                      title="Supprimer">
+
+                      ♜
+
+                    </button>
+
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      } @else {
+
+        <div class="empty-components">
+
+          <div class="empty-components-icon">
+            ✚
+          </div>
+
+          <h3>Aucune composante</h3>
+
+          <p>
+            Cette matière ne possède aucune composante.
+          </p>
+
+        </div>
+
+      }
+
+    </section>
+
+
+    <!-- =========================================================
+         COEFFICIENTS PÉDAGOGIQUES
+    ========================================================== -->
+    <section class="content-card coefficients-card">
+
+      <div class="section-title-bar">
+
+        <div class="section-title-icon coefficient-icon">
+          ▥
+        </div>
+
+        <h2>Coefficients pédagogiques</h2>
+
+        <span class="section-count">
+
+          @if (
+            detailsMatiereNiveau.coefficientPedagogiqueListDTOList &&
+            detailsMatiereNiveau.coefficientPedagogiqueListDTOList.length > 0
+          ) {
+
+            {{ detailsMatiereNiveau.coefficientPedagogiqueListDTOList.length }}
+            coefficient{{
+              detailsMatiereNiveau.coefficientPedagogiqueListDTOList.length > 1
+                ? 's'
+                : ''
+            }}
+
+          } @else {
+
+            Aucun coefficient
+
+          }
+
+        </span>
+
+      </div>
+
+
+      @if (
+        detailsMatiereNiveau.coefficientPedagogiqueListDTOList &&
+        detailsMatiereNiveau.coefficientPedagogiqueListDTOList.length > 0
+      ) {
+
+        <div class="table-container">
+
+          <table class="coefficients-table">
+
+            <thead>
+              <tr>
+
+                <th>
+                  Série
+                </th>
+
+                <th>
+                  Composante
+                </th>
+
+                <th>
+                  Coefficient
+                </th>
+
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (
+                coefficient of detailsMatiereNiveau.coefficientPedagogiqueListDTOList;
+                track $index
+              ) {
+
+                <tr>
+
+                  <td>
+                    {{ coefficient.serieDeClasseCode || 'Commun' }}
+                  </td>
+
+                  <td>
+                    {{ coefficient.serieDeClasseLibelle || 'Matière' }}
+                  </td>
+
+                  <td>
+                    <span class="coefficient-value">
+                      {{ coefficient.coefficient }}
+                    </span>
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      } @else {
+
+        <div class="empty-coefficients">
+
+          <div class="calculator-icon">
+            ▦
+          </div>
+
+          <div class="empty-coefficients-title">
+            Aucun coefficient n'est défini pour cette matière-niveau.
+          </div>
+
+          <div class="empty-coefficients-text">
+            Cette configuration peut être utilisée sans coefficients
+            <br>
+            (par exemple pour le cycle élémentaire).
+          </div>
+
+        </div>
+
+
+        <div class="information-message">
+
+          <div class="information-icon">
+            i
+          </div>
+
+          <span>
+            Pour le cycle
+            <strong>{{ detailsMatiereNiveau.niveauLibelle }}</strong>
+            (élémentaire), aucun coefficient n'est requis.
+          </span>
+
+        </div>
+
+      }
+
+    </section>
+
+  } @else {
+
+    <!-- =========================================================
+         CHARGEMENT
+    ========================================================== -->
+    <div class="loading-container">
+
+      <div class="loading-spinner"></div>
+
+      <span>
+        Chargement des informations...
+      </span>
+
+    </div>
+
+  }
+
+</div>

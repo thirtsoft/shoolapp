@@ -1,12 +1,20 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, OnInit, inject } from '@angular/core';
+import {
+  FormArray,
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators
+} from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import { MatiereAvecCoefficient } from '../../../../../../core/models/referentiels/matiere';
+
+import { Matiere } from '../../../../../../core/models/referentiels/matiere';
+import { CreateMatiereNiveauRequest } from '../../../../../../core/models/referentiels/matiere-niveau/matiere-niveau-complet';
 import { Niveau } from '../../../../../../core/models/referentiels/niveau';
 import { Serie } from '../../../../../../core/models/referentiels/serie';
+
 import { ReferentielResourceService } from '../../../service/referentiel-resource.service';
-import { ReferentielService } from '../../../service/referentiel.service';
 
 @Component({
   selector: 'app-create-matiere-avec-coefficient',
@@ -18,206 +26,853 @@ import { ReferentielService } from '../../../service/referentiel.service';
 export class CreateMatiereAvecCoefficientComponent implements OnInit {
 
   errorMessage?: string;
-  matiereAvecCoefficientId: number;
-  matiereAvecCoeficientFormGroup!: FormGroup;
-  matiereAvecCoeeficient: MatiereAvecCoefficient = {};
-  isEdit: boolean = false;
+
+  matiereNiveauUuid: string | null = null;
+
+  matiereNiveauForm!: FormGroup;
+
   niveauList: Niveau[] = [];
+  matiereList: Matiere[] = [];
   serieList: Serie[] = [];
 
-  title = "Ajouter une matière";
+  isEdit = false;
+  isSaving = false;
+
+  title = 'Ajouter une matière au niveau';
 
   private readonly referentielResource = inject(ReferentielResourceService);
-  private readonly referentielService = inject(ReferentielService);
-  private readonly _formBuilder = inject(FormBuilder);
+  private readonly formBuilder = inject(FormBuilder);
   private readonly toastService = inject(ToastrService);
   private readonly activeRoute = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
-
-  constructor(
-  ) {
-    this.matiereAvecCoefficientId = this.activeRoute.snapshot.params['id'];
+  constructor() {
+    this.matiereNiveauUuid = this.activeRoute.snapshot.params['uuid'] ?? null;
   }
 
   ngOnInit(): void {
-    this.getNiveauList();
-    this.getSerieList();
-    this.initializeForm(null);
-    if (this.matiereAvecCoefficientId != null && this.matiereAvecCoefficientId != undefined) {
-      this.getMatiereAvecCoefficient(this.matiereAvecCoefficientId);
-      this.title = 'Modifier une matière';
+    this.initializeForm();
+
+    this.loadNiveaux();
+    this.loadMatieres();
+    this.loadSeries();
+
+    if (this.matiereNiveauUuid) {
       this.isEdit = true;
+      this.title = 'Modifier la matière du niveau';
+
+      this.loadMatiereNiveau(this.matiereNiveauUuid);
     }
   }
 
-  getNiveauList() {
-    this.referentielResource.getResourceList('niveau').subscribe({
-      next: (data: any) => {
-        this.niveauList = data;
-      }
+  // =========================================================
+  // CHARGEMENT
+  // =========================================================
+
+  private loadNiveaux(): void {
+    this.referentielResource
+      .getResourceList('niveau')
+      .subscribe({
+        next: (data: any[]) => {
+          this.niveauList = data ?? [];
+          this.refreshCoefficientValidators();
+        },
+        error: () => {
+          this.toastService.error(
+            'Erreur',
+            'Impossible de charger les niveaux.'
+          );
+        }
+      });
+  }
+
+  private loadMatieres(): void {
+    this.referentielResource
+      .getResourceList('matiere')
+      .subscribe({
+        next: (data: any[]) => {
+          this.matiereList = data ?? [];
+        },
+        error: () => {
+          this.toastService.error(
+            'Erreur',
+            'Impossible de charger les matières.'
+          );
+        }
+      });
+  }
+
+  private loadSeries(): void {
+    this.referentielResource
+      .getResourceList('serie')
+      .subscribe({
+        next: (data: any[]) => {
+          this.serieList = data ?? [];
+        },
+        error: () => {
+          this.toastService.error(
+            'Erreur',
+            'Impossible de charger les séries.'
+          );
+        }
+      });
+  }
+
+  private loadMatiereNiveau(uuid: string): void {
+    /*
+     * Le chargement de l'édition reste branché sur ton endpoint
+     * de lecture du MatiereNiveau complet lorsqu'il est disponible.
+     *
+     * On ne crée pas ici une nouvelle méthode de service sans
+     * avoir validé son existence côté backend.
+     */
+
+    /*
+    this.referentielService
+      .getMatiereNiveauComplet(uuid)
+      .subscribe({
+        next: (data: any) => {
+          this.populateForm(data);
+        },
+        error: (error) => {
+          this.toastService.error(
+            'Erreur',
+            error?.error?.message ??
+            'Impossible de récupérer la matière du niveau.'
+          );
+        }
+      });
+    */
+  }
+
+  // =========================================================
+  // FORMULAIRE
+  // =========================================================
+
+  private initializeForm(): void {
+    this.matiereNiveauForm = this.formBuilder.group({
+      matiereId: [
+        null,
+        Validators.required
+      ],
+
+      niveauId: [
+        null,
+        Validators.required
+      ],
+
+      bareme: [
+        null,
+        Validators.min(0)
+      ],
+
+      actif: [
+        true
+      ],
+
+      coefficients: this.formBuilder.array<FormGroup>([]),
+
+      composantes: this.formBuilder.array<FormGroup>([])
+    });
+
+    this.matiereNiveauForm
+      .get('niveauId')
+      ?.valueChanges
+      .subscribe(() => {
+        this.refreshCoefficientValidators();
+      });
+
+    this.matiereNiveauForm
+      .get('matiereId')
+      ?.valueChanges
+      .subscribe(() => {
+        this.refreshCoefficientValidators();
+      });
+  }
+
+  private populateForm(data: any): void {
+    this.matiereNiveauForm.patchValue({
+      matiereId: data.matiereId,
+      niveauId: data.niveauId,
+      bareme: data.bareme ?? null,
+      actif: data.actif ?? true
+    });
+
+    this.coefficients.clear();
+    this.composantes.clear();
+
+    if (data.composantes?.length) {
+      data.composantes.forEach((composante: any) => {
+        this.composantes.push(
+          this.createComposanteFormGroup(composante)
+        );
+      });
+    } else if (data.coefficients?.length) {
+      data.coefficients.forEach((coefficient: any) => {
+        this.coefficients.push(
+          this.createCoefficientFormGroup(coefficient)
+        );
+      });
+    }
+
+    this.refreshCoefficientValidators();
+  }
+
+  // =========================================================
+  // GETTERS
+  // =========================================================
+
+  get coefficients(): FormArray<FormGroup> {
+    return this.matiereNiveauForm.get(
+      'coefficients'
+    ) as FormArray<FormGroup>;
+  }
+
+  get composantes(): FormArray<FormGroup> {
+    return this.matiereNiveauForm.get(
+      'composantes'
+    ) as FormArray<FormGroup>;
+  }
+
+  get selectedNiveau(): Niveau | undefined {
+    const niveauId =
+      this.matiereNiveauForm.get('niveauId')?.value;
+
+    return this.niveauList.find(
+      niveau => Number(niveau.id) === Number(niveauId)
+    );
+  }
+
+  get cycleCode(): string {
+    return this.selectedNiveau?.codeCycle?.toUpperCase() ?? '';
+  }
+
+  get isElementaire(): boolean {
+    return (
+      this.cycleCode === 'PRIMAIRE' ||
+      this.cycleCode === 'ELEMENTAIRE'
+    );
+  }
+
+  get isCollegeLycee(): boolean {
+    return (
+      this.cycleCode === 'COLLEGE' ||
+      this.cycleCode === 'LYCEE'
+    );
+  }
+
+  get hasComposantes(): boolean {
+    return this.composantes.length > 0;
+  }
+
+  get hasCoefficientsMatiere(): boolean {
+    return this.coefficients.length > 0;
+  }
+
+  // =========================================================
+  // COMPOSANTES
+  // =========================================================
+
+  addComposante(): void {
+    this.composantes.push(
+      this.createComposanteFormGroup()
+    );
+
+    /*
+     * Dès qu'une composante existe, on ne garde pas
+     * les coefficients configurés au niveau matière.
+     */
+    this.coefficients.clear();
+
+    this.refreshCoefficientValidators();
+  }
+
+  removeComposante(index: number): void {
+    this.composantes.removeAt(index);
+
+    this.refreshCoefficientValidators();
+  }
+
+  private createComposanteFormGroup(data?: any): FormGroup {
+    const coefficients =
+      this.formBuilder.array<FormGroup>([]);
+
+    if (data?.coefficients?.length) {
+      data.coefficients.forEach((coefficient: any) => {
+        coefficients.push(
+          this.createCoefficientFormGroup(coefficient)
+        );
+      });
+    }
+
+    return this.formBuilder.group({
+      code: [
+        data?.code ?? '',
+        Validators.required
+      ],
+
+      libelle: [
+        data?.libelle ?? '',
+        Validators.required
+      ],
+
+      bareme: [
+        data?.bareme ?? null,
+        Validators.min(0)
+      ],
+
+      ordre: [
+        data?.ordre ?? 1,
+        [
+          Validators.required,
+          Validators.min(1)
+        ]
+      ],
+
+      actif: [
+        data?.actif ?? true
+      ],
+
+      coefficients
     });
   }
 
-  getSelectedNiveauName(): string {
-    const niveauId = this.matiereAvecCoeficientFormGroup.get('coefficientMatiereAddEditDTOList')?.get('niveau')?.value;
-    const niveau = this.niveauList.find(n => Number(n.id) === Number(niveauId));
-    return niveau?.libelle || '';
+  getComposanteCoefficients(
+    composanteIndex: number
+  ): FormArray<FormGroup> {
+
+    return this.composantes
+      .at(composanteIndex)
+      .get('coefficients') as FormArray<FormGroup>;
   }
 
-  getSerieList() {
-    this.referentielResource.getResourceList('serie').subscribe({
-      next: (data: any) => {
-        this.serieList = data;
-      }
+  addComposanteCoefficient(
+    composanteIndex: number
+  ): void {
+
+    if (!this.isCollegeLycee) {
+      return;
+    }
+
+    this.getComposanteCoefficients(
+      composanteIndex
+    ).push(
+      this.createCoefficientFormGroup()
+    );
+
+    this.refreshCoefficientValidators();
+  }
+
+  removeComposanteCoefficient(
+    composanteIndex: number,
+    coefficientIndex: number
+  ): void {
+
+    this.getComposanteCoefficients(
+      composanteIndex
+    ).removeAt(coefficientIndex);
+
+    this.refreshCoefficientValidators();
+  }
+
+  // =========================================================
+  // COEFFICIENTS MATIERE
+  // =========================================================
+
+  addCoefficientMatiere(): void {
+
+    if (!this.isCollegeLycee) {
+      return;
+    }
+
+    if (this.hasComposantes) {
+      this.toastService.warning(
+        'Configuration',
+        'Les coefficients sont configurés au niveau des composantes.'
+      );
+
+      return;
+    }
+
+    this.coefficients.push(
+      this.createCoefficientFormGroup()
+    );
+
+    this.refreshCoefficientValidators();
+  }
+
+  removeCoefficientMatiere(index: number): void {
+    this.coefficients.removeAt(index);
+
+    this.refreshCoefficientValidators();
+  }
+
+  private createCoefficientFormGroup(
+    data?: any
+  ): FormGroup {
+
+    return this.formBuilder.group({
+      serieClasseId: [
+        data?.serieClasseId ??
+        data?.serie ??
+        null
+      ],
+
+      coefficient: [
+        data?.coefficient ?? null,
+        Validators.min(0.01)
+      ]
     });
   }
 
-  getSelectedSerieName(): string {
-    const serieId = this.matiereAvecCoeficientFormGroup.get('coefficientMatiereAddEditDTOList')?.get('serie')?.value;
-    const serie = this.serieList.find(n => Number(n.id) === Number(serieId));
-    return serie?.libelle || '';
-  }
+  // =========================================================
+  // VALIDATION
+  // =========================================================
 
-  getMatiereAvecCoefficient(batId: number) {
-    this.referentielService.getMatiereAvecCoefficient(batId).subscribe({
-      next: (data) => {
-        console.log('Données reçues du backend:', data);
-        this.matiereAvecCoeeficient = data;
+  private refreshCoefficientValidators(): void {
 
-        // Créer le formulaire avec les données de base
-        this.matiereAvecCoeficientFormGroup = this._formBuilder.group({
-          id: [data?.id ?? null],
-          code: [data?.code ?? '', Validators.required],
-          libelle: [data?.libelle ?? '', Validators.required],
-          coefficientMatiereAddEditDTOList: this._formBuilder.array([])
+    if (!this.matiereNiveauForm) {
+      return;
+    }
+
+    const coefficientControls =
+      this.getAllCoefficientGroups();
+
+    if (this.isElementaire) {
+
+      coefficientControls.forEach(group => {
+
+        group.get('serieClasseId')
+          ?.clearValidators();
+
+        group.get('coefficient')
+          ?.clearValidators();
+
+        group.get('serieClasseId')
+          ?.updateValueAndValidity({
+            emitEvent: false
+          });
+
+        group.get('coefficient')
+          ?.updateValueAndValidity({
+            emitEvent: false
+          });
+      });
+
+      return;
+    }
+
+    coefficientControls.forEach(group => {
+
+      group.get('serieClasseId')
+        ?.setValidators([
+          Validators.required
+        ]);
+
+      group.get('coefficient')
+        ?.setValidators([
+          Validators.required,
+          Validators.min(0.01)
+        ]);
+
+      group.get('serieClasseId')
+        ?.updateValueAndValidity({
+          emitEvent: false
         });
 
-        // Récupérer le FormArray
-        const formArray = this.matiereAvecCoeficientFormGroup.get('coefficientMatiereAddEditDTOList') as FormArray;
-
-        // Vider le FormArray d'abord (au cas où)
-        while (formArray.length !== 0) {
-          formArray.removeAt(0);
-        }
-
-        // Ajouter les coefficients depuis les données reçues
-        if (data.coefficientMatiereAddEditDTOList && data.coefficientMatiereAddEditDTOList.length > 0) {
-          console.log('Nombre de coefficients à ajouter:', data.coefficientMatiereAddEditDTOList.length);
-
-          data.coefficientMatiereAddEditDTOList.forEach((coeff, index) => {
-            console.log(`Ajout coefficient ${index}:`, coeff);
-
-            formArray.push(
-              this._formBuilder.group({
-                id: [coeff.id ?? null],
-                niveau: [coeff.niveau ? Number(coeff.niveau) : null, Validators.required],
-                serie: [coeff.serie ? Number(coeff.serie) : null],
-                coefficient: [coeff.coefficient ? Number(coeff.coefficient) : '', Validators.required],
-              })
-            );
-          });
-        } else {
-          // Si pas de coefficients, ajouter au moins un formulaire vide
-          formArray.push(this.newCoefficientMatiereClasseItem());
-        }
-
-        console.log('Formulaire après remplissage:', this.matiereAvecCoeficientFormGroup.value);
-      },
-      error: (data) => {
-        console.log('error', 'Erreur lors de la récupération : ' + data.error);
-        this.toastService.error('error', 'Erreur lors de la récupération : ' + data.error);
-      }
+      group.get('coefficient')
+        ?.updateValueAndValidity({
+          emitEvent: false
+        });
     });
   }
 
+  private getAllCoefficientGroups(): FormGroup[] {
 
-  initializeForm(matiere: MatiereAvecCoefficient | null) {
-    this.matiereAvecCoeficientFormGroup = this._formBuilder.group({
-      id: [matiere?.id ?? null],
-      code: [matiere?.code ? matiere.code : '', Validators.required],
-      libelle: [matiere?.libelle ? matiere.libelle : '', Validators.required],
-      coefficientMatiereAddEditDTOList: this._formBuilder.array([
-        this.newCoefficientMatiereClasseItem()
-      ])
+    const result: FormGroup[] = [];
+
+    this.coefficients.controls.forEach(control => {
+      result.push(control);
     });
-  }
 
-  coefficientMatiereAddEditDTOList(): FormArray {
-    return this.matiereAvecCoeficientFormGroup.get('coefficientMatiereAddEditDTOList') as FormArray;
-  }
+    this.composantes.controls.forEach(composante => {
 
-  newCoefficientMatiereClasseItem(): FormGroup {
-    return this._formBuilder.group({
-      id: [null],
-      niveau: [null, Validators.required],
-      serie: [null],
-      coefficient: ['', Validators.required],
-    })
-  }
+      const coefficientArray =
+        composante.get('coefficients') as FormArray<FormGroup>;
 
-  onAddCoefficientItem() {
-    console.log("New traitement", this.newCoefficientMatiereClasseItem().value);
-    this.coefficientMatiereAddEditDTOList().push(this.newCoefficientMatiereClasseItem());
-  }
-
-  removeCoefficientItem(classItemIndex: number) {
-    this.coefficientMatiereAddEditDTOList().removeAt(classItemIndex);
-  }
-
-  ajouterUneMAtiereAvecCoefficient() {
-    if (!this.matiereAvecCoefficientId && this.matiereAvecCoefficientId == undefined) {
-      const formValue = this.matiereAvecCoeficientFormGroup.getRawValue();
-
-      const payload: MatiereAvecCoefficient = {
-        id: formValue.id ?? null,
-        code: formValue.code,
-        libelle: formValue.libelle,
-        coefficientMatiereAddEditDTOList: formValue.coefficientMatiereAddEditDTOList.map((item: any) => ({
-          id: item.id ? Number(item.id) : null,
-          niveau: item.niveau ? Number(item.niveau) : null,  
-          serie: item.serie ? Number(item.serie) : null,      
-          coefficient: Number(item.coefficient)               
-        }))
-      };
-      console.log('payload envoyé', payload);
-      this.referentielService.createMatiereAvecCoefficient(payload).subscribe({
-        next: (data) => {
-          if (data.statut === 'OK') {
-            this.toastService.success('succès', 'Les informations du batiment ont été enregistrées avec succès !!! ');
-            this.goBack();
-          } else if (data.statut === 'FAILED') {
-            this.toastService.error('error', 'Erreur lors de la création : ' + data.message);
-          }
-        },
-        error: (data) => {
-          console.log('error', 'Erreur lors de la création : ' + data.error);
-          this.toastService.error('error', 'Erreur lors de la création : ' + data.error);
-        }
+      coefficientArray.controls.forEach(control => {
+        result.push(control);
       });
-    } else {
-      this.matiereAvecCoeeficient = this.matiereAvecCoeficientFormGroup.value;
-      this.referentielService.updateMatiereAvecCoefficient(this.matiereAvecCoefficientId, this.matiereAvecCoeeficient).subscribe({
-        next: (data) => {
-          if (data.statut === 'OK') {
-            this.toastService.success('succès', 'Les informations du batiment ont été modifiées avec succès !!! ');
-            this.goBack();
-          } else if (data.statut === 'FAILED') {
-            this.toastService.error('error', 'Erreur lors de la modification : ' + data.message);
-          }
-        },
-        error: (data) => {
-          console.log('error', 'Erreur lors de la création : ' + data.error);
-          this.toastService.error('error', 'Erreur lors de la modification : ' + data.error);
-        }
-      });
+    });
+
+    return result;
+  }
+
+  private validateBusinessRules(): string | null {
+
+    /*
+     * Élémentaire :
+     * aucun coefficient demandé.
+     */
+    if (this.isElementaire) {
+      return null;
     }
+
+    /*
+     * Collège / lycée sans composante :
+     * coefficient matière obligatoire.
+     */
+    if (!this.hasComposantes) {
+
+      if (!this.hasCoefficientsMatiere) {
+        return 'Un coefficient est obligatoire pour cette matière au collège et au lycée.';
+      }
+
+      return this.validateCoefficientList(
+        this.coefficients
+      );
+    }
+
+    /*
+     * Avec composantes :
+     * coefficient soit au niveau matière,
+     * soit au niveau composante.
+     */
+    if (this.hasCoefficientsMatiere) {
+
+      for (let i = 0; i < this.composantes.length; i++) {
+
+        const composante =
+          this.composantes.at(i) as FormGroup;
+
+        const coefficients =
+          composante.get('coefficients') as FormArray<FormGroup>;
+
+        if (coefficients.length > 0) {
+          return 'Les coefficients doivent être définis soit au niveau de la matière, soit au niveau des composantes, pas aux deux niveaux.';
+        }
+      }
+
+      return this.validateCoefficientList(
+        this.coefficients
+      );
+    }
+
+    /*
+     * Configuration au niveau composante.
+     */
+    let hasComponentCoefficient = false;
+
+    for (let i = 0; i < this.composantes.length; i++) {
+
+      const composante =
+        this.composantes.at(i) as FormGroup;
+
+      const coefficients =
+        composante.get('coefficients') as FormArray<FormGroup>;
+
+      if (coefficients.length > 0) {
+
+        hasComponentCoefficient = true;
+
+        const error =
+          this.validateCoefficientList(
+            coefficients
+          );
+
+        if (error) {
+          return `Composante ${i + 1} : ${error}`;
+        }
+      }
+    }
+
+    /*
+     * Avec composantes, aucun coefficient n'est
+     * obligatoirement demandé.
+     */
+    if (!hasComponentCoefficient) {
+      return null;
+    }
+
+    return null;
   }
 
+  private validateCoefficientList(
+    coefficients: FormArray<FormGroup>
+  ): string | null {
 
-  goBack() {
-    this.router.navigate(['admin/referentiel/matieres'])
+    const series = new Set<number>();
+
+    for (let i = 0; i < coefficients.length; i++) {
+
+      const group = coefficients.at(i);
+
+      const serieId =
+        group.get('serieClasseId')?.value;
+
+      const coefficient =
+        group.get('coefficient')?.value;
+
+      if (!serieId) {
+        return 'La série est obligatoire pour chaque coefficient.';
+      }
+
+      if (
+        coefficient === null ||
+        coefficient === undefined ||
+        Number(coefficient) <= 0
+      ) {
+        return 'Le coefficient doit être supérieur à zéro.';
+      }
+
+      const serie = Number(serieId);
+
+      if (series.has(serie)) {
+        return 'Une même série ne peut pas être définie plusieurs fois dans la même configuration.';
+      }
+
+      series.add(serie);
+    }
+
+    return null;
   }
 
+  // =========================================================
+  // SUBMIT
+  // =========================================================
 
+  submit(): void {
+
+    this.errorMessage = undefined;
+
+    this.refreshCoefficientValidators();
+
+    const businessError =
+      this.validateBusinessRules();
+
+    if (businessError) {
+
+      this.errorMessage = businessError;
+
+      this.toastService.warning(
+        'Vérification',
+        businessError
+      );
+
+      return;
+    }
+
+    if (this.matiereNiveauForm.invalid) {
+
+      this.matiereNiveauForm.markAllAsTouched();
+
+      this.toastService.warning(
+        'Vérification',
+        'Veuillez corriger les champs obligatoires.'
+      );
+
+      return;
+    }
+
+    const payload = this.buildPayload();
+
+    this.isSaving = true;
+
+    if (
+      this.isEdit &&
+      this.matiereNiveauUuid
+    ) {
+
+      this.referentielResource
+        .updateUneRessourceByUuid(
+          'matieres-niveaux/complet',
+          this.matiereNiveauUuid,
+          payload
+        )
+        .subscribe({
+          next: response => {
+
+            this.isSaving = false;
+
+            if (response.success) {
+
+              this.toastService.success(
+                'Succès',
+                'La matière du niveau a été modifiée avec succès.'
+              );
+
+              this.goBack();
+
+            } else {
+
+              this.toastService.error(
+                'Erreur',
+                response.message ??
+                'Erreur lors de la modification.'
+              );
+            }
+          },
+
+          error: error => {
+
+            this.isSaving = false;
+
+            this.handleError(
+              error,
+              'Erreur lors de la modification.'
+            );
+          }
+        });
+
+      return;
+    }
+
+    this.referentielResource
+      .createUneRessource(
+        'matieres-niveaux/complet',
+        payload
+      )
+      .subscribe({
+        next: response => {
+
+          this.isSaving = false;
+
+          if (response.success) {
+
+            this.toastService.success(
+              'Succès',
+              'La matière a été associée au niveau avec succès.'
+            );
+
+            this.goBack();
+
+          } else {
+
+            this.toastService.error(
+              'Erreur',
+              response.message ??
+              'Erreur lors de la création.'
+            );
+          }
+        },
+
+        error: error => {
+
+          this.isSaving = false;
+
+          this.handleError(
+            error,
+            'Erreur lors de la création.'
+          );
+        }
+      });
+  }
+
+  // =========================================================
+  // PAYLOAD
+  // =========================================================
+
+  private buildPayload(): CreateMatiereNiveauRequest {
+
+    const raw =
+      this.matiereNiveauForm.getRawValue();
+
+    return {
+      /*
+       * Toujours envoyés en création ET modification.
+       */
+      matiereId: Number(raw.matiereId),
+
+      niveauId: Number(raw.niveauId),
+
+      bareme:
+        raw.bareme === null ||
+          raw.bareme === ''
+          ? null
+          : Number(raw.bareme),
+
+      actif: Number(raw.actif),
+
+      /*
+       * Élémentaire :
+       * aucun coefficient.
+       */
+      coefficients: this.isElementaire
+        ? []
+        : raw.coefficients.map(
+          (coefficient: any) => ({
+            serieClasseId:
+              Number(coefficient.serieClasseId),
+
+            coefficient:
+              Number(coefficient.coefficient)
+          })
+        ),
+
+      composantes:
+        raw.composantes.map(
+          (composante: any) => ({
+
+            code:
+              composante.code.trim(),
+
+            libelle:
+              composante.libelle.trim(),
+
+            bareme:
+              composante.bareme === null ||
+                composante.bareme === ''
+                ? null
+                : Number(composante.bareme),
+
+            ordre:
+              Number(composante.ordre),
+
+            actif:
+              Boolean(composante.actif),
+
+            coefficients:
+              this.isElementaire
+                ? []
+                : composante.coefficients.map(
+                  (coefficient: any) => ({
+                    serieClasseId:
+                      Number(coefficient.serieClasseId),
+
+                    coefficient:
+                      Number(coefficient.coefficient)
+                  })
+                )
+          })
+        )
+    };
+  }
+
+  // =========================================================
+  // ERREURS / NAVIGATION
+  // =========================================================
+
+  private handleError(
+    error: any,
+    defaultMessage: string
+  ): void {
+
+    const message =
+      error?.error?.message ??
+      error?.message ??
+      defaultMessage;
+
+    this.errorMessage = message;
+
+    this.toastService.error(
+      'Erreur',
+      message
+    );
+  }
+
+  goBack(): void {
+    this.router.navigate([
+      'admin/referentiel/matieres'
+    ]);
+  }
 }

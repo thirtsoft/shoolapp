@@ -52,6 +52,7 @@ import { TypePersonnelComponent } from './pages/typepersonnel/type-personnel-com
 import { CreateTypeServiceOffertComponent } from './pages/typeservice/create-type-service-offert/create-type-service-offert.component';
 import { ListTypeServiceOffertComponent } from './pages/typeservice/list-type-service-offert/list-type-service-offert.component';
 import { ReferentielsComponent } from './referentiels.component';
+import { DetailsMatiereNiveauComponent } from './pages/matiere/details-matiere-niveau-component/details-matiere-niveau-component';
 
 export const REFERENTIELS_ROUTES: Routes = [
   {
@@ -98,9 +99,14 @@ export const REFERENTIELS_ROUTES: Routes = [
         component: CreateMatiereAvecCoefficientComponent
       },
       {
-        path: 'matiere/edit/:id',
+        path: 'matiere/edit/:uuid',
         component: CreateMatiereAvecCoefficientComponent
       },
+      {
+        path: 'matiere/details/:uuid',
+        component: DetailsMatiereNiveauComponent,
+      },
+
       {
         path: 'classes',
         component: ClasseComponent
