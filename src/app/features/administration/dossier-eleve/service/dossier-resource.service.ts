@@ -371,15 +371,14 @@ export class DossierResourceService {
     return this.http.post<ResponseMessage>(url, this.httpOptions);
   }
 
-  /*  genererUneResourceClasse<T>(endpoint: string, resource: Partial<T>) {
-     const url = `${this.baseUrl_1}/${endpoint}/generer/classe`;
-     return this.http.post<any>(url, resource, this.httpOptions);
-   }
-  */
+  genererBulletinPourEleve(eleveUuid: string, periodeScolaireUuid: string): Observable<ApiResponse<any>> {
+    const url = `${this.baseUrl_1}/bulletin/eleve/${eleveUuid}/periodescolaire/${periodeScolaireUuid}`;
+    return this.http.post<ApiResponse<any>>(url, null, this.httpOptions);
+  }
 
-  genererUneResourceClasse<TRequest, TResponse = void>(endpoint: string, resource: TRequest) {
-    const url = `${this.baseUrl_1}/${endpoint}/generer/classe`;
-    return this.http.post<ApiResponse<TResponse>>(url, resource, this.httpOptions);
+  genererBulletinsPourClasse(classeUuid: string, periodeScolaireUuid: string): Observable<ApiResponse<any[]>> {
+    const url = `${this.baseUrl_1}/bulletin/classe/${classeUuid}/periodescolaire/${periodeScolaireUuid}`;
+    return this.http.post<ApiResponse<any[]>>(url, null, this.httpOptions);
   }
 
   updateResource<T>(endpoint: string, id: number, resource: Partial<T>): Observable<T> {

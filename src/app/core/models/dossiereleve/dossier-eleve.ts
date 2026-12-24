@@ -69,6 +69,8 @@ export interface DetailsEleveResponse {
   dateInscription: string;
   dateEntree?: string | null;
 
+  cycleId: number;
+
   tauxPresence?: number | null;
   nombreAbsences?: number | null;
   nombreRetards?: number | null;

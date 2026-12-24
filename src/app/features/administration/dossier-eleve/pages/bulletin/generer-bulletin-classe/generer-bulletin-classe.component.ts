@@ -4,15 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 
-import { GenerationBulletinClasse } from '../../../../../../core/models/dossiereleve/bulletin/generation-bulletin-classe';
 import { ClasseResponse } from '../../../../../../core/models/planification/cours-calendrier-response';
-import { AnneeScolaire } from '../../../../../../core/models/referentiels/annee-scolaire';
 import { PeriodeScolaireList } from '../../../../../../core/models/referentiels/periode-scolaire-list-response';
 
 import { PlanificationResourceService } from '../../../../planification/services/planification-resource.service';
 import { ReferentielResourceService } from '../../../../referentiel/service/referentiel-resource.service';
 import { DossierResourceService } from '../../../service/dossier-resource.service';
-
 
 @Component({
   selector: 'app-generer-bulletin-classe',
@@ -29,13 +26,9 @@ export class GenererBulletinClasseComponent implements OnInit {
 
   periodScolaireList: PeriodeScolaireList[] = [];
 
-  anneeScolaireList: AnneeScolaire[] = [];
-
   selectedClasse: number | null = null;
 
   selectedPeriodeScolaire: string | null = null;
-
-  selectedAnneeScolaire: number | null = null;
 
   title = 'Générer les bulletins pour une classe';
 
@@ -46,11 +39,9 @@ export class GenererBulletinClasseComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly planificationResource = inject(PlanificationResourceService);
 
-
   ngOnInit(): void {
     this.chargerLesDonnees();
   }
-
 
   private chargerLesDonnees(): void {
 
@@ -61,56 +52,38 @@ export class GenererBulletinClasseComponent implements OnInit {
         next: (data: ClasseResponse[]) => {
           this.classList = data ?? [];
         },
+
         error: () => {
           this.classList = [];
+
           this.toastService.error(
             'Erreur',
             'Impossible de charger les classes.'
           );
         }
       });
-
-
-    this.referentielResource
-      .getResourceList('anneescolaire')
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (data: any[]) => {
-          this.anneeScolaireList = data ?? [];
-        },
-        error: () => {
-          this.anneeScolaireList = [];
-          this.toastService.error(
-            'Erreur',
-            'Impossible de charger les années scolaires.'
-          );
-        }
-      });
   }
 
-
-  getSelectedClasseName(): string {
-    const classe = this.classList.find(
+  getSelectedClasse(): ClasseResponse | undefined {
+    return this.classList.find(
       item => Number(item.id) === Number(this.selectedClasse)
     );
-
-    return classe?.libelle || '';
   }
 
+  getSelectedClasseName(): string {
+    return this.getSelectedClasse()?.libelle ?? '';
+  }
 
   onClasseSelected(): void {
 
     this.selectedPeriodeScolaire = null;
-
     this.periodScolaireList = [];
 
     if (!this.selectedClasse) {
       return;
     }
 
-    const classe = this.classList.find(
-      item => Number(item.id) === Number(this.selectedClasse)
-    );
+    const classe = this.getSelectedClasse();
 
     if (!classe) {
       return;
@@ -127,7 +100,6 @@ export class GenererBulletinClasseComponent implements OnInit {
     this.getPeriodeScolaireByCycleId(classe.cycleId);
   }
 
-
   private getPeriodeScolaireByCycleId(cycleId: number): void {
 
     this.referentielResource
@@ -138,7 +110,9 @@ export class GenererBulletinClasseComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (data) => {
-          this.periodScolaireList = (data as PeriodeScolaireList[]) ?? [];
+
+          this.periodScolaireList =
+            (data as PeriodeScolaireList[]) ?? [];
 
           if (this.periodScolaireList.length === 0) {
             this.toastService.info(
@@ -166,11 +140,11 @@ export class GenererBulletinClasseComponent implements OnInit {
       });
   }
 
-
   getSelectedPeriodeScolaireName(): string {
 
     const periode = this.periodScolaireList.find(
-      item => String(item.uuid) === String(this.selectedPeriodeScolaire)
+      item =>
+        String(item.uuid) === String(this.selectedPeriodeScolaire)
     );
 
     if (!periode) {
@@ -180,66 +154,55 @@ export class GenererBulletinClasseComponent implements OnInit {
     return periode.decoupageCode ?? '';
   }
 
-
-  getSelectedAnneeName(): string {
-    const annee = this.anneeScolaireList.find(
-      item => Number(item.id) === Number(this.selectedAnneeScolaire)
-    );
-    return annee?.libelle || '';
-  }
-
   onPeriodeScolaireSelected(): void {
-    console.log(
-      'Période scolaire sélectionnée :',
-      this.selectedPeriodeScolaire
-    );
-  }
-
-
-  onAnneeScolaireSelected(): void {
-    console.log(
-      'Année scolaire sélectionnée :',
-      this.selectedAnneeScolaire
-    );
   }
 
   genererBulletinPourUneClasse(): void {
 
-    if (
-      !this.selectedClasse ||
-      !this.selectedPeriodeScolaire ||
-      !this.selectedAnneeScolaire
-    ) {
+    if (!this.selectedClasse || !this.selectedPeriodeScolaire) {
       this.toastService.warning(
         'Attention',
-        'Veuillez renseigner tous les champs obligatoires.'
+        'Veuillez sélectionner une classe et une période scolaire.'
       );
       return;
     }
 
-    const payload: GenerationBulletinClasse = {
-      classe: this.selectedClasse,
-      anneeScolaire: this.selectedAnneeScolaire,
-      periodeScolaireUuid: this.selectedPeriodeScolaire
-    };
+    const classe = this.getSelectedClasse();
+
+    if (!classe) {
+      this.toastService.error('Erreur', 'La classe sélectionnée est introuvable.');
+      return;
+    }
+
+    if (!classe.classeUuid) {
+      this.toastService.error('Erreur', 'L\'identifiant UUID de la classe est introuvable.');
+      return;
+    }
 
     this.dossierResource
-      .genererUneResourceClasse('bulletin', payload)
+      .genererBulletinsPourClasse(classe.classeUuid, this.selectedPeriodeScolaire)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
 
         next: (response) => {
 
           if (response.success) {
+
             this.toastService.success(
               'Succès',
               response.message ??
-              'Les bulletins pour cette classe ont été enregistrés avec succès.'
+              'Les bulletins des élèves de la classe ont été générés avec succès.'
             );
 
             this.goBack();
+            return;
           }
 
+          this.toastService.error(
+            'Erreur',
+            response.message ??
+            'La génération des bulletins a échoué.'
+          );
         },
 
         error: (error) => {
@@ -253,8 +216,7 @@ export class GenererBulletinClasseComponent implements OnInit {
 
           this.toastService.error(
             'Erreur',
-            response?.message ||
-            error?.message ||
+            response?.message || error?.message ||
             'Erreur lors de la génération des bulletins.'
           );
         }
