@@ -13,6 +13,7 @@ import { PlanificationResourceService } from '../../../../planification/services
 import { ReferentielResourceService } from '../../../../referentiel/service/referentiel-resource.service';
 import { DossierResourceService } from '../../../service/dossier-resource.service';
 import { ClasseResponse } from '../../../../../../core/models/planification/cours-calendrier-response';
+import { ComposanteMatiere } from '../../../../../../core/models/referentiels/matiere-niveau/composante-matiere';
 
 @Component({
   selector: 'app-edit-evaluation',
@@ -29,6 +30,7 @@ export class EditEvaluationComponent implements OnInit {
   evaluation: any;
   isEdit: boolean = false;
   enseignementList: ListeEnseignement[] = [];
+    composanteMatiereList: ComposanteMatiere[] = [];
   typeEvaluations: string[] = ['DEVOIR', 'COMPOSITION'];
   modeEvaluations: string[] = ['NORMAL', 'RATTRAPAGE'];
   sessionSemestreList: SessionSemestre[] = [];

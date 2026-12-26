@@ -11,6 +11,7 @@
     <div class="badge-container">
       <span class="badge badge-primary">
         <i class="fas fa-plus-circle me-1"></i>
+
         @if (!isEdit) {
           Nouvel enseignement
         } @else {
@@ -26,7 +27,9 @@
             <span class="step-number">1</span>
             <span class="step-label">Informations</span>
           </div>
+
           <div class="step-line"></div>
+
           <div class="step">
             <span class="step-number">2</span>
             <span class="step-label">Validation</span>
@@ -42,6 +45,7 @@
               [disabled]="isEdit || disableAddButton"
             >
               <i class="fas fa-plus-circle me-2"></i>
+
               @if (isEdit) {
                 Modification en cours
               } @else {
@@ -53,13 +57,18 @@
           <div class="divider"></div>
 
           <div formArrayName="enseignements" class="enseignements-list-container">
-           @for (enseignement of enseignementsArray.controls; track enseignement; let idx = $index) {
-
+            @for (
+              enseignement of enseignementsArray.controls;
+              track enseignement;
+              let idx = $index
+            ) {
               <div class="enseignement-card" [formGroupName]="idx">
                 <div class="card-header-custom">
                   <h4 class="card-title-custom">
-                    <i class="fas fa-book me-2"></i>Enseignement {{ idx + 1 }}
+                    <i class="fas fa-book me-2"></i>
+                    Enseignement {{ idx + 1 }}
                   </h4>
+
                   <div class="card-actions">
                     @if (enseignementsArray.length > 1) {
                       <button
@@ -67,7 +76,8 @@
                         class="btn-remove"
                         (click)="removeEnseignementItem(idx)"
                       >
-                        <i class="fas fa-trash-alt me-1"></i> Supprimer
+                        <i class="fas fa-trash-alt me-1"></i>
+                        Supprimer
                       </button>
                     }
                   </div>
@@ -76,18 +86,25 @@
                 <input type="hidden" formControlName="id" />
 
                 <div class="row form-row">
+                  <!-- ENSEIGNANT -->
                   <div class="col-lg-4 col-sm-12">
                     <div class="form-group">
                       <label class="form-label">
-                        Enseignant <span class="text-danger">*</span>
+                        Enseignant
+                        <span class="text-danger">*</span>
                         <i class="fas fa-user-tie ms-1 text-muted"></i>
                       </label>
+
                       <select class="form-select" formControlName="enseignant">
-                        <option value="" disabled selected>— Sélectionnez un enseignant —</option>
+                        <option value="" disabled>— Sélectionnez un enseignant —</option>
+
                         @for (item of enseigantList; track item.id) {
-                          <option [ngValue]="item.id">{{ item.nomComplet }}</option>
+                          <option [ngValue]="item.id">
+                            {{ item.nomComplet }}
+                          </option>
                         }
                       </select>
+
                       @if (
                         enseignement.get('enseignant')?.invalid &&
                         enseignement.get('enseignant')?.touched
@@ -97,18 +114,29 @@
                     </div>
                   </div>
 
+                  <!-- CLASSE -->
                   <div class="col-lg-4 col-sm-12">
                     <div class="form-group">
                       <label class="form-label">
-                        Classe <span class="text-danger">*</span>
+                        Classe
+                        <span class="text-danger">*</span>
                         <i class="fas fa-chalkboard-user ms-1 text-muted"></i>
                       </label>
-                      <select class="form-select" formControlName="classe">
-                        <option value="" disabled selected>— Sélectionnez une classe —</option>
+
+                      <select
+                        class="form-select"
+                        formControlName="classe"
+                        (change)="onClasseChange(idx)"
+                      >
+                        <option value="" disabled>— Sélectionnez une classe —</option>
+
                         @for (item of classeList; track item.id) {
-                          <option [ngValue]="item.id">{{ item.libelle }}</option>
+                          <option [ngValue]="item.id">
+                            {{ item.libelle }}
+                          </option>
                         }
                       </select>
+
                       @if (
                         enseignement.get('classe')?.invalid && enseignement.get('classe')?.touched
                       ) {
@@ -117,42 +145,59 @@
                     </div>
                   </div>
 
+                  <!-- MATIERE NIVEAU -->
                   <div class="col-lg-4 col-sm-12">
                     <div class="form-group">
                       <label class="form-label">
-                        Matière <span class="text-danger">*</span>
+                        Matière / Niveau
+                        <span class="text-danger">*</span>
                         <i class="fas fa-book ms-1 text-muted"></i>
                       </label>
-                      <select class="form-select" formControlName="matiere">
-                        <option value="" disabled selected>— Sélectionnez une matière —</option>
-                        @for (item of matiereList; track item.id) {
-                          <option [ngValue]="item.id">{{ item?.libelle }}</option>
+
+                      <select class="form-select" formControlName="matiereNiveauUuid">
+                        <option value="" disabled>— Sélectionnez une matière —</option>
+
+                        @for (item of matiereNiveauList; track item.uuid) {
+                          <option [ngValue]="item.uuid">
+                            {{ item.matiereLibelle }}
+
+                            @if (item.niveauLibelle) {
+                              — {{ item.niveauLibelle }}
+                            }
+                          </option>
                         }
                       </select>
+
                       @if (
-                        enseignement.get('matiere')?.invalid && enseignement.get('matiere')?.touched
+                        enseignement.get('matiereNiveauUuid')?.invalid &&
+                        enseignement.get('matiereNiveauUuid')?.touched
                       ) {
-                        <div class="invalid-feedback">La matière est requise</div>
+                        <div class="invalid-feedback">La matière-niveau est requise</div>
                       }
                     </div>
                   </div>
                 </div>
 
                 <div class="row form-row">
+                  <!-- ANNEE SCOLAIRE -->
                   <div class="col-lg-4 col-sm-12">
                     <div class="form-group">
                       <label class="form-label">
-                        Année scolaire <span class="text-danger">*</span>
+                        Année scolaire
+                        <span class="text-danger">*</span>
                         <i class="fas fa-calendar-alt ms-1 text-muted"></i>
                       </label>
+
                       <select class="form-select" formControlName="anneeScolaire">
-                        <option value="" disabled selected>
-                          — Sélectionnez une année scolaire —
-                        </option>
+                        <option value="" disabled>— Sélectionnez une année scolaire —</option>
+
                         @for (item of anneeScolaireList; track item.id) {
-                          <option [ngValue]="item.id">{{ item?.libelle }}</option>
+                          <option [ngValue]="item.id">
+                            {{ item.libelle }}
+                          </option>
                         }
                       </select>
+
                       @if (
                         enseignement.get('anneeScolaire')?.invalid &&
                         enseignement.get('anneeScolaire')?.touched
@@ -162,13 +207,17 @@
                     </div>
                   </div>
 
+                  <!-- DATE DEBUT -->
                   <div class="col-lg-4 col-sm-12">
                     <div class="form-group">
                       <label class="form-label">
-                        Date de début <span class="text-danger">*</span>
+                        Date de début
+                        <span class="text-danger">*</span>
                         <i class="fas fa-calendar-day ms-1 text-muted"></i>
                       </label>
+
                       <input type="date" class="form-control" formControlName="dateDebut" />
+
                       @if (
                         enseignement.get('dateDebut')?.invalid &&
                         enseignement.get('dateDebut')?.touched
@@ -178,18 +227,21 @@
                     </div>
                   </div>
 
+                  <!-- DATE FIN -->
                   <div class="col-lg-4 col-sm-12">
                     <div class="form-group">
                       <label class="form-label">
                         Date de fin
                         <i class="fas fa-calendar-check ms-1 text-muted"></i>
                       </label>
+
                       <input type="date" class="form-control" formControlName="dateFin" />
                     </div>
                   </div>
                 </div>
 
                 <div class="row form-row">
+                  <!-- PROFESSEUR PRINCIPAL -->
                   <div class="col-12 mb-3">
                     <div class="form-check form-switch-custom p-0">
                       <label
@@ -202,21 +254,25 @@
                           formControlName="estProfPrincipal"
                           style="width: 40px; height: 20px"
                         />
+
                         <span>
                           <i class="fas fa-star text-warning me-1"></i>
-                          Définir cet enseignant comme <strong>Professeur Principal</strong> de
-                          cette classe
+                          Définir cet enseignant comme
+                          <strong>Professeur Principal</strong>
+                          de cette classe
                         </span>
                       </label>
                     </div>
                   </div>
 
+                  <!-- DESCRIPTION -->
                   <div class="col-12">
                     <div class="form-group">
                       <label class="form-label">
                         Description
                         <i class="fas fa-align-left ms-1 text-muted"></i>
                       </label>
+
                       <textarea
                         class="form-control"
                         formControlName="description"
@@ -232,10 +288,13 @@
 
           <div class="form-actions">
             <button type="button" class="btn btn-secondary" (click)="goBack()">
-              <i class="fas fa-times me-2"></i>Annuler
+              <i class="fas fa-times me-2"></i>
+              Annuler
             </button>
+
             <button type="submit" class="btn btn-primary" [disabled]="!enseignementFormGroup.valid">
               <i class="fas fa-save me-2"></i>
+
               @if (!isEdit) {
                 Enregistrer les enseignements
               } @else {
@@ -246,9 +305,10 @@
 
           <div class="alert-help mt-4" role="alert">
             <i class="fas fa-info-circle me-2"></i>
+
             <span>
-              La planification des enseignements permet d'assigner les matières aux classes, avec
-              les enseignants responsables et les périodes correspondantes.
+              La planification des enseignements permet d'assigner les matières-niveaux aux classes,
+              avec les enseignants responsables et les périodes correspondantes.
             </span>
           </div>
         </form>

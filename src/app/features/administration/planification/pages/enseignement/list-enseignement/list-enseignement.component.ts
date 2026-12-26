@@ -162,7 +162,7 @@ export class ListEnseignementComponent implements OnInit {
         this.columns = [
           { key: 'enseignant', header: 'Enseignant' },
           { key: 'classe', header: 'Classe' },
-          { key: 'matiere', header: 'Matière' },
+          { key: 'matiereNiveauLibelle', header: 'Matière' },
           { key: 'anneeScolaire', header: 'Année scolaire' },
           { key: 'dateDebut', header: 'Date' },
         ];

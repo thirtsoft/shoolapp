@@ -17,6 +17,7 @@ import { PeriodeScolaireList } from '../../../../../../core/models/referentiels/
 import { PlanificationResourceService } from '../../../../planification/services/planification-resource.service';
 import { ReferentielResourceService } from '../../../../referentiel/service/referentiel-resource.service';
 import { DossierResourceService } from '../../../service/dossier-resource.service';
+import { ComposanteMatiere } from '../../../../../../core/models/referentiels/matiere-niveau/composante-matiere';
 
 @Component({
   selector: 'app-create-evaluation',
@@ -36,7 +37,8 @@ export class CreateEvaluationComponent implements OnInit {
   enseignementList: ListeEnseignement[] = [];
   classeList: ClasseResponse[] = [];
   periodScolaireList: PeriodeScolaireList[] = [];
-
+  composanteMatiereList: ComposanteMatiere[] = [];
+  
   typeEvaluations: string[] = ['DEVOIR', 'COMPOSITION'];
   modeEvaluations: string[] = ['NORMAL', 'RATTRAPAGE'];
 
@@ -174,6 +176,31 @@ export class CreateEvaluationComponent implements OnInit {
         }
       });
   }
+
+  private getComposanteMatiereByMatiereNiveauUuid(matiereNiveauUuid: string): void {
+    this.referentielService
+      .getResourceListByElementUuid('composantes-matieres/matieres-niveaux', matiereNiveauUuid)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data) => {
+          this.composanteMatiereList = data as ComposanteMatiere[];
+        },
+        error: (error) => {
+          console.error(
+            'Erreur lors du chargement des composantes matiere :',
+            error
+          );
+
+          this.composanteMatiereList = [];
+
+          this.toastService.error(
+            'Erreur',
+            'Impossible de charger les périodes scolaires.'
+          );
+        }
+      });
+  }
+
 
   initializeForm(evaluation: Evaluation | null): void {
     this.evaluationFormGroup = this._formBuilder.group({

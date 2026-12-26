@@ -38,6 +38,11 @@ export class ReferentielResourceService {
     return this.http.get<T[]>(url, this.httpOptions);
   }
 
+  getResourceListByElementUuid<T>(endpoint: string, uuid: string): Observable<T[]> {
+    const url = `${this.referentielUrl}/${endpoint}/${uuid}`;
+    return this.http.get<T[]>(url, this.httpOptions);
+  }
+
   getResourcePaged<T>(endpoint: string, page: number, size: number): Observable<DataResult<T>> {
     const url = `${this.referentielUrl}/${endpoint}/page`;
     const params = new HttpParams()
