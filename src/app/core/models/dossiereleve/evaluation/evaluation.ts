@@ -22,11 +22,16 @@ export interface Evaluation {
 
   periodeScolaireUuid?: string;
 
+  matiereNiveauUuid?: string;
+
+  composanteMatiereUuid?: string;
+
   heureDebut?: string;
 
   heureFin?: string;
 
 
   actif?: number;
+
 
 }

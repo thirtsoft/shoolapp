@@ -309,7 +309,7 @@ export class DashboardEnseignantComponent implements OnInit {
       classId: enseignement.classId,
       classe: enseignement.classe,
       classeUuid: enseignement.classeUuid,
-      matiere: enseignement.matiere,
+      matiere: enseignement.matiereNiveauLibelle,
       anneeScolaire: enseignement.anneeScolaire,
       anneeScolaireId: enseignement.anneeScolaireId,
       anneeScolaireUuid: enseignement.anneeScolaireUuid,

@@ -3,9 +3,13 @@
     <div class="page-header">
       <div class="row align-items-center">
         <div class="col-sm-12">
-          <h3 class="page-title">{{ title }}</h3>
+          <h3 class="page-title">
+            {{ title }}
+          </h3>
+
           <p class="text-muted mt-1 mb-0">
-            <i class="fas fa-clipboard-list me-1"></i> Gestion des évaluations scolaires
+            <i class="fas fa-clipboard-list me-1"></i>
+            Gestion des évaluations scolaires
           </p>
         </div>
       </div>
@@ -15,7 +19,8 @@
       <div class="col-sm-12">
         <div class="badge-container">
           <span class="badge badge-primary">
-            <i class="fas fa-plus-circle me-1"></i> Nouvelle évaluation
+            <i class="fas fa-plus-circle me-1"></i>
+            Nouvelle évaluation
           </span>
         </div>
       </div>
@@ -26,40 +31,50 @@
         <div class="card">
           <div class="card-body p-4 p-md-5">
             <div class="step-indicator-wrapper">
-            <div class="step-indicator">
-               <button type="button" class="btn btn-outline-secondary btn-back" (click)="goBack()">
-              <i class="fas fa-arrow-left"></i>
-              Retour Retour
-            </button>
-              <div class="step active">
-                <span class="step-number">1</span>
-                <span class="step-label">Information</span>
+              <div class="step-indicator">
+                <button type="button" class="btn btn-outline-secondary btn-back" (click)="goBack()">
+                  <i class="fas fa-arrow-left"></i>
+                  Retour
+                </button>
+
+                <div class="step active">
+                  <span class="step-number"> 1 </span>
+
+                  <span class="step-label"> Information </span>
+                </div>
+
+                <div class="step-line"></div>
+
+                <div class="step">
+                  <span class="step-number"> 2 </span>
+
+                  <span class="step-label"> Confirmation </span>
+                </div>
               </div>
-              <div class="step-line"></div>
-              <div class="step">
-                <span class="step-number">2</span>
-                <span class="step-label">Confirmation</span>
-              </div>
-            </div>
             </div>
 
             <form [formGroup]="evaluationFormGroup" (ngSubmit)="ajouterEditEvaluation()">
               <input type="hidden" formControlName="id" />
 
+              <!-- INFORMATIONS GENERALES -->
               <div class="enseignement-item">
                 <div class="row form-row">
+                  <!-- TITRE -->
                   <div class="col-lg-4 col-sm-12">
                     <div class="form-group">
                       <label class="form-label">
-                        Titre évaluation <span class="text-danger">*</span>
+                        Titre évaluation
+                        <span class="text-danger">*</span>
                         <i class="fas fa-tag ms-1 text-muted"></i>
                       </label>
+
                       <input
                         type="text"
                         class="form-control"
                         formControlName="titre"
                         placeholder="Ex: Devoir de mathématiques"
                       />
+
                       @if (
                         evaluationFormGroup.get('titre')?.invalid &&
                         evaluationFormGroup.get('titre')?.touched
@@ -69,20 +84,25 @@
                     </div>
                   </div>
 
+                  <!-- TYPE -->
                   <div class="col-lg-4 col-sm-12">
                     <div class="form-group">
                       <label class="form-label">
-                        Type évaluation <span class="text-danger">*</span>
+                        Type évaluation
+                        <span class="text-danger">*</span>
                         <i class="fas fa-layer-group ms-1 text-muted"></i>
                       </label>
-                      <select class="form-select" formControlName="evaluationType" required>
-                        <option value="" disabled selected>— Sélectionnez un type —</option>
+
+                      <select class="form-select" formControlName="evaluationType">
+                        <option value="" disabled>— Sélectionnez un type —</option>
+
                         @for (item of typeEvaluations; track item) {
                           <option [value]="item">
                             {{ item }}
                           </option>
                         }
                       </select>
+
                       @if (
                         evaluationFormGroup.get('evaluationType')?.invalid &&
                         evaluationFormGroup.get('evaluationType')?.touched
@@ -92,50 +112,29 @@
                     </div>
                   </div>
 
+                  <!-- CLASSE -->
                   <div class="col-lg-4 col-sm-12">
                     <div class="form-group">
                       <label class="form-label">
-                        Mode évaluation <span class="text-danger">*</span>
-                        <i class="fas fa-cog ms-1 text-muted"></i>
-                      </label>
-                      <select class="form-select" formControlName="evaluationMode" required>
-                        <option value="" disabled selected>— Sélectionnez un mode —</option>
-                        @for (item of modeEvaluations; track item) {
-                          <option [value]="item">
-                            {{ item }}
-                          </option>
-                        }
-                      </select>
-                      @if (
-                        evaluationFormGroup.get('evaluationMode')?.invalid &&
-                        evaluationFormGroup.get('evaluationMode')?.touched
-                      ) {
-                        <div class="invalid-feedback">Le mode est requis</div>
-                      }
-                    </div>
-                  </div>
-                </div>
-
-                <div class="row form-row">
-                  <div class="col-lg-4 col-sm-12">
-                    <div class="form-group">
-                      <label class="form-label">
-                        Classe <span class="text-danger">*</span>
+                        Classe
+                        <span class="text-danger">*</span>
                         <i class="fas fa-chalkboard-user ms-1 text-muted"></i>
                       </label>
+
                       <select
                         class="form-select"
                         formControlName="classeId"
                         (change)="onClasseSelected()"
-                        required
                       >
-                        <option value="" disabled selected>— Sélectionnez une classe —</option>
+                        <option value="" disabled>— Sélectionnez une classe —</option>
+
                         @for (item of classeList; track item.id) {
                           <option [ngValue]="item.id">
                             {{ item.libelle }}
                           </option>
                         }
                       </select>
+
                       @if (
                         evaluationFormGroup.get('classeId')?.invalid &&
                         evaluationFormGroup.get('classeId')?.touched
@@ -144,21 +143,39 @@
                       }
                     </div>
                   </div>
+                </div>
+
+                <!-- ENSEIGNEMENT / PERIODE -->
+                <div class="row form-row">
+                  <!-- ENSEIGNEMENT -->
                   <div class="col-lg-4 col-sm-12">
                     <div class="form-group">
                       <label class="form-label">
-                        Enseignement <span class="text-danger">*</span>
+                        Enseignement
+                        <span class="text-danger">*</span>
                         <i class="fas fa-chalkboard-teacher ms-1 text-muted"></i>
                       </label>
-                      <select class="form-select" formControlName="enseignementId" required>
-                        <option value="" disabled selected>— Sélectionnez un enseignement —</option>
+
+                      <select
+                        class="form-select"
+                        formControlName="enseignementId"
+                        (change)="onEnseignementSelected()"
+                      >
+                        <option value="" disabled>— Sélectionnez un enseignement —</option>
+
                         @for (item of enseignementList; track item.id) {
                           <option [ngValue]="item.id">
-                            {{ item.enseignant }} - {{ item.matiere }} - {{ item.classe }} -
+                            {{ item.enseignant }}
+                            -
+                            {{ item.matiereNiveauLibelle }}
+                            -
+                            {{ item.classe }}
+                            -
                             {{ item.anneeScolaire }}
                           </option>
                         }
                       </select>
+
                       @if (
                         evaluationFormGroup.get('enseignementId')?.invalid &&
                         evaluationFormGroup.get('enseignementId')?.touched
@@ -168,20 +185,109 @@
                     </div>
                   </div>
 
+                  <!-- MATIERE NIVEAU -->
                   <div class="col-lg-4 col-sm-12">
                     <div class="form-group">
                       <label class="form-label">
-                        Période scolaire <span class="text-danger">*</span>
-                        <i class="fas fa-calendar-alt ms-1 text-muted"></i>
+                        Matière / Niveau
+                        <span class="text-danger">*</span>
+                        <i class="fas fa-book ms-1 text-muted"></i>
                       </label>
-                      <select class="form-select" formControlName="periodeScolaireUuid" required>
-                        <option value="" disabled selected>— Sélectionnez une période scolaire —</option>
-                        @for (item of periodScolaireList; track item.uuid) {
+
+                      <select class="form-select" formControlName="matiereNiveauUuid">
+                        <option value="" disabled>— Matière-niveau —</option>
+
+                        @if (evaluationFormGroup.get('matiereNiveauUuid')?.value) {
+                          @for (item of enseignementList; track item.id) {
+                            @if (
+                              item.matiereNiveauUuid ===
+                              evaluationFormGroup.get('matiereNiveauUuid')?.value
+                            ) {
+                              <option [ngValue]="item.matiereNiveauUuid">
+                                {{ item.matiereNiveauLibelle }}
+                              </option>
+                            }
+                          }
+                        }
+                      </select>
+
+                      <small class="form-text text-muted">
+                        La matière-niveau est déterminée par l'enseignement.
+                      </small>
+
+                      @if (
+                        evaluationFormGroup.get('matiereNiveauUuid')?.invalid &&
+                        evaluationFormGroup.get('matiereNiveauUuid')?.touched
+                      ) {
+                        <div class="invalid-feedback">La matière-niveau est requise</div>
+                      }
+                    </div>
+                  </div>
+
+                  <!-- COMPOSANTE -->
+                  <div class="col-lg-4 col-sm-12">
+                    <div class="form-group">
+                      <label class="form-label">
+                        Composante matière
+                        <span class="text-muted"> (optionnel) </span>
+                        <i class="fas fa-list-ul ms-1 text-muted"></i>
+                      </label>
+
+                      <select class="form-select" formControlName="composanteMatiereUuid">
+                        <option value="">— Évaluation du matière-niveau —</option>
+
+                        @for (item of composanteMatiereList; track item.uuid) {
                           <option [ngValue]="item.uuid">
-                            {{ item.decoupageCode }} - {{ item.decoupageLibelle }} - {{ item.cycleLibelle }}
+                            {{ item.code }}
+                            @if (item.code && item.libelle) {
+                              -
+                            }
+                            {{ item.libelle }}
                           </option>
                         }
                       </select>
+
+                      @if (
+                        composanteMatiereList.length === 0 &&
+                        evaluationFormGroup.get('matiereNiveauUuid')?.value
+                      ) {
+                        <small class="form-text text-muted">
+                          Aucune composante n'est définie pour cette matière-niveau.
+                        </small>
+                      } @else {
+                        <small class="form-text text-muted">
+                          Laissez vide pour évaluer directement la matière-niveau.
+                        </small>
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                <!-- PERIODE / DATE / HORAIRES -->
+                <div class="row form-row">
+                  <!-- PERIODE -->
+                  <div class="col-lg-4 col-sm-12">
+                    <div class="form-group">
+                      <label class="form-label">
+                        Période scolaire
+                        <span class="text-danger">*</span>
+                        <i class="fas fa-calendar-alt ms-1 text-muted"></i>
+                      </label>
+
+                      <select class="form-select" formControlName="periodeScolaireUuid">
+                        <option value="" disabled>— Sélectionnez une période scolaire —</option>
+
+                        @for (item of periodScolaireList; track item.uuid) {
+                          <option [ngValue]="item.uuid">
+                            {{ item.decoupageCode }}
+                            -
+                            {{ item.decoupageLibelle }}
+                            -
+                            {{ item.cycleLibelle }}
+                          </option>
+                        }
+                      </select>
+
                       @if (
                         evaluationFormGroup.get('periodeScolaireUuid')?.invalid &&
                         evaluationFormGroup.get('periodeScolaireUuid')?.touched
@@ -190,21 +296,18 @@
                       }
                     </div>
                   </div>
-                </div>
 
-                <div class="row form-row">
+                  <!-- DATE -->
                   <div class="col-lg-4 col-sm-12">
                     <div class="form-group">
                       <label class="form-label">
-                        Date <span class="text-danger">*</span>
+                        Date
+                        <span class="text-danger">*</span>
                         <i class="fas fa-calendar-alt ms-1 text-muted"></i>
                       </label>
-                      <input
-                        type="date"
-                        class="form-control"
-                        formControlName="dateEvaluation"
-                        required
-                      />
+
+                      <input type="date" class="form-control" formControlName="dateEvaluation" />
+
                       @if (
                         evaluationFormGroup.get('dateEvaluation')?.invalid &&
                         evaluationFormGroup.get('dateEvaluation')?.touched
@@ -214,39 +317,48 @@
                     </div>
                   </div>
 
-                  <div class="col-lg-4 col-sm-12">
+                  <!-- HEURE DEBUT -->
+                  <div class="col-lg-2 col-sm-12">
                     <div class="form-group">
                       <label class="form-label">
-                        Heure début <span class="text-danger">*</span>
+                        Heure début
+                        <span class="text-danger">*</span>
                         <i class="fas fa-clock ms-1 text-muted"></i>
                       </label>
+
                       <input type="time" class="form-control" formControlName="heureDebut" />
+
                       @if (
                         evaluationFormGroup.get('heureDebut')?.invalid &&
                         evaluationFormGroup.get('heureDebut')?.touched
                       ) {
-                        <div class="invalid-feedback">Heure début est requise</div>
+                        <div class="invalid-feedback">Heure début requise</div>
                       }
                     </div>
                   </div>
 
-                  <div class="col-lg-4 col-sm-12">
+                  <!-- HEURE FIN -->
+                  <div class="col-lg-2 col-sm-12">
                     <div class="form-group">
                       <label class="form-label">
-                        Heure fin <span class="text-danger">*</span>
+                        Heure fin
+                        <span class="text-danger">*</span>
                         <i class="fas fa-clock ms-1 text-muted"></i>
                       </label>
+
                       <input type="time" class="form-control" formControlName="heureFin" />
+
                       @if (
                         evaluationFormGroup.get('heureFin')?.invalid &&
                         evaluationFormGroup.get('heureFin')?.touched
                       ) {
-                        <div class="invalid-feedback">Heure fin est requise</div>
+                        <div class="invalid-feedback">Heure fin requise</div>
                       }
                     </div>
                   </div>
                 </div>
 
+                <!-- DESCRIPTION -->
                 <div class="row form-row">
                   <div class="col-12">
                     <div class="form-group">
@@ -254,18 +366,13 @@
                         Description
                         <i class="fas fa-align-left ms-1 text-muted"></i>
                       </label>
+
                       <textarea
                         class="form-control"
                         formControlName="description"
                         rows="4"
                         placeholder="Décrivez l'évaluation..."
                       ></textarea>
-                      @if (
-                        evaluationFormGroup.get('description')?.invalid &&
-                        evaluationFormGroup.get('description')?.touched
-                      ) {
-                        <div class="invalid-feedback">La description est requise</div>
-                      }
                     </div>
                   </div>
                 </div>
@@ -273,23 +380,27 @@
 
               <div class="form-actions">
                 <button type="button" class="btn btn-secondary" (click)="goBack()">
-                  <i class="fas fa-times me-2"></i>Annuler
+                  <i class="fas fa-times me-2"></i>
+                  Annuler
                 </button>
+
                 <button
                   type="submit"
                   class="btn btn-primary"
                   [disabled]="!evaluationFormGroup.valid"
                 >
-                  <i class="fas fa-save me-2"></i>Enregistrer l'évaluation
+                  <i class="fas fa-save me-2"></i>
+                  Enregistrer l'évaluation
                 </button>
               </div>
 
               <div class="alert-help mt-4" role="alert">
                 <i class="fas fa-info-circle me-2"></i>
-                <span
-                  >Les évaluations permettent de suivre les performances académiques des
-                  élèves.</span
-                >
+
+                <span>
+                  Une évaluation peut porter directement sur une matière-niveau ou sur une
+                  composante spécifique de cette matière.
+                </span>
               </div>
             </form>
           </div>
