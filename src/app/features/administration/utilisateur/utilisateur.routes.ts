@@ -38,28 +38,6 @@ export const UTILISATEURS_ROUTES: Routes = [
         path: 'monprofil/:id',
         component: MonProfilComponent
       },
-      {
-        path: 'ecole',
-        component: ListeEcoleComponent
-      },
-      {
-        path: 'ecole/create',
-        component: CreateEcoleAdminComponent
-      },
-      {
-        path: 'ecole/edit/:id',
-        component: CreateEcoleAdminComponent
-      },
-
-      {
-        path: 'ecole/parametrage',
-        component: ParametrageEcoleAdminComponent
-      },
-
-      {
-        path: 'ecole/detail/:id',
-        component: DetailsEcoleComponent
-      },
 
       {
         path: 'enseignants',

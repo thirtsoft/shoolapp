@@ -261,7 +261,7 @@
                             </option>
                             @for (item of enseignementList; track item.id) {
                               <option [value]="item.id">
-                                {{ item.enseignant }} - {{ item.matiere }} - {{ item.classe }} -
+                                {{ item.enseignant }} - {{ item.matiereNiveauLibelle }} - {{ item.classe }} -
                                 {{ item.anneeScolaire }}
                               </option>
                             }

@@ -803,7 +803,6 @@ export class EditEvaluationComponent implements OnInit {
         },
 
         error: (error) => {
-
           console.error(
             'Erreur lors de la modification :',
             error

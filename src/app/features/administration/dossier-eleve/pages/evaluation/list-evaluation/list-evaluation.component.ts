@@ -14,8 +14,8 @@ import { PlanificationResourceService } from '../../../../planification/services
 import { ReferentielResourceService } from '../../../../referentiel/service/referentiel-resource.service';
 
 import { ClasseResponse } from '../../../../../../core/models/planification/cours-calendrier-response';
-import { DossierResourceService } from '../../../service/dossier-resource.service';
 import { PeriodeScolaireList } from '../../../../../../core/models/referentiels/periode-scolaire-list-response';
+import { DossierResourceService } from '../../../service/dossier-resource.service';
 
 @Component({
   selector: 'app-list-evaluation',
@@ -489,7 +489,7 @@ export class ListEvaluationComponent implements OnInit {
           },
 
           {
-            key: 'matiere',
+            key: 'matiereNiveau',
             header: 'Matière'
           },
 
