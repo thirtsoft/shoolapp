@@ -7,6 +7,7 @@ import { PlanificationResourceService } from '../../../../planification/services
 import { DossierResourceService } from '../../../service/dossier-resource.service';
 import { PeriodeScolaireList } from '../../../../../../core/models/referentiels/periode-scolaire-list-response';
 import { ReferentielResourceService } from '../../../../referentiel/service/referentiel-resource.service';
+import { BulletinPdfService } from '../service/bulletin-pdf-service';
 
 
 @Component({
@@ -47,6 +48,7 @@ export class ListeBulletinEleveComponent implements OnInit {
   private readonly dossierEleveService = inject(DossierResourceService);
   private readonly referentielResourceService = inject(ReferentielResourceService);
   private readonly planificationResource = inject(PlanificationResourceService);
+  private readonly bulletinPdfService = inject(BulletinPdfService);
 
   ngOnInit(): void {
     this.chargerLesBulletins();
@@ -131,9 +133,9 @@ export class ListeBulletinEleveComponent implements OnInit {
           { key: 'periodeScolaire', header: 'Période scolaire' },
           { key: 'anneeScolaire', header: 'Année scolaire' },
           { key: 'moyenneGenerale', header: 'Moy. générale' },
-          { key: 'appreciationGenerale', header: 'Appreciation' },
+          { key: 'rang', header: 'Rang' },
           { key: 'bulletin', header: 'Bulletin' },
-          { key: 'dateCreation', header: 'Date' },
+          { key: 'dateGeneration', header: 'Date' },
         ];
 
         this.bulletinData = this.bulletinData.map((item: any) => ({
@@ -258,4 +260,11 @@ export class ListeBulletinEleveComponent implements OnInit {
     return dateString.split('T')[0];
   }
 
+  onBulletinClick(row: any): void {
+    if (!row?.id) {
+      return;
+    }
+
+    this.bulletinPdfService.generer(row.id);
+  }
 }
