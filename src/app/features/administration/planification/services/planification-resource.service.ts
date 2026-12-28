@@ -164,6 +164,11 @@ export class PlanificationResourceService {
     return this.http.post<ResponseMessage>(url, resource, this.httpOptions);
   }
 
+  ajouterUneRessource<TRequest, TResponse = void>(endpoint: string, resource: TRequest) {
+    const url = `${this.planificationUrl}/${endpoint}/save`;
+    return this.http.post<ApiResponse<TResponse>>(url, resource, this.httpOptions);
+  }
+
   createMultipleRessource<T>(endpoint: string, resource: T): Observable<any> {
     const url = `${this.planificationUrl}/${endpoint}/saveplus`;
     return this.http.post<ResponseMessage>(url, resource, this.httpOptions);
@@ -177,6 +182,11 @@ export class PlanificationResourceService {
   updateResource<T>(endpoint: string, id: number, resource: Partial<T>): Observable<any> {
     const url = `${this.planificationUrl}/${endpoint}/update/${id}`;
     return this.http.put<ResponseMessage>(url, resource, this.httpOptions);
+  }
+
+  editerUneRessource<TRequest, TResponse = void>(endpoint: string, id: number, resource: TRequest) {
+    const url = `${this.planificationUrl}/${endpoint}/update/${id}`;
+    return this.http.put<ApiResponse<TResponse>>(url, resource, this.httpOptions);
   }
 
   changerEtatResource<T>(endpoint: string, id: number): Observable<any> {

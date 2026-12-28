@@ -24,6 +24,12 @@ export interface EvaluationEditRequest {
 
   sessionSemestre?: number;
 
+  periodeScolaireUuid?: string;
+
+  matiereNiveauUuid?: string;
+
+  composanteMatiereUuid?: string;
+
   evaluationType?: string;
 
   evaluationMode?: string;

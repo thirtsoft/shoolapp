@@ -152,29 +152,27 @@
                   <div class="col-lg-12 col-sm-12">
                     <div class="form-group">
                       <label class="form-label">
-                        Semestre
+                        période scolaire
                         <span class="text-danger">*</span>
 
                         <i class="fas fa-calendar-alt ms-1 text-muted"></i>
                       </label>
 
-                      <select class="form-select" formControlName="sessionSemestre">
-                        <option value="" disabled>— Sélectionnez une session —</option>
+                      <select class="form-select" formControlName="periodeScolaireUuid">
+                        <option value="" disabled>— Sélectionnez une période scolaire —</option>
 
-                        @for (item of sessionSemestreList; track item.id) {
-                          <option [value]="item.id">
-                            {{ item.semestre }}
-                            -
-                            {{ item.anneeScolaire }}
+                        @for (item of periodScolaireList; track item.uuid) {
+                          <option [ngValue]="item.uuid">
+                            {{ item.decoupageCode }} - {{ item.decoupageLibelle }} - {{ item.cycleLibelle }}
                           </option>
                         }
                       </select>
 
                       @if (
-                        evaluationFormGroup.get('sessionSemestre')?.invalid &&
-                        evaluationFormGroup.get('sessionSemestre')?.touched
+                        evaluationFormGroup.get('periodeScolaireUuid')?.invalid &&
+                        evaluationFormGroup.get('periodeScolaireUuid')?.touched
                       ) {
-                        <div class="invalid-feedback d-block">La session est requise</div>
+                        <div class="invalid-feedback d-block">La période scolaire est requise</div>
                       }
                     </div>
                   </div>

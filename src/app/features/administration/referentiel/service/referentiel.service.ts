@@ -2,14 +2,18 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
+import { ApiResponse } from '../../../../core/datamodel/api-response.model';
 import { DataResult } from '../../../../core/datamodel/data-model';
 import { ParametrageEcole } from '../../../../core/models/admin/ecole/parametrage-ecole';
+import { VerificationCreationDataResponse } from '../../../../core/models/datamodel/verification-creation-data-response-model';
 import { AnneeScolaire } from '../../../../core/models/referentiels/annee-scolaire';
 import { Batiment } from '../../../../core/models/referentiels/batiment';
 import { CategoryMenu } from '../../../../core/models/referentiels/category-menu';
 import { Classe, ListeClasse } from '../../../../core/models/referentiels/classe';
+import { FraisInscription } from '../../../../core/models/referentiels/frais-inscription';
 import { Matiere, MatiereAvecCoefficient } from '../../../../core/models/referentiels/matiere';
 import { Menu } from '../../../../core/models/referentiels/menu';
+import { MoyenPaiement } from '../../../../core/models/referentiels/moyen-paiement';
 import { Niveau } from '../../../../core/models/referentiels/niveau';
 import { NiveauEducation } from '../../../../core/models/referentiels/niveau-eduction';
 import { ParametresEtablissement } from '../../../../core/models/referentiels/parametre-etablissement';
@@ -18,10 +22,6 @@ import { Semestre } from '../../../../core/models/referentiels/semestre';
 import { Tarif } from '../../../../core/models/referentiels/tarif';
 import { TypePaiement } from '../../../../core/models/referentiels/type-paiement';
 import { ResponseMessage } from '../../../../core/response/response-message';
-import { FraisInscription } from '../../../../core/models/referentiels/frais-inscription';
-import { MoyenPaiement } from '../../../../core/models/referentiels/moyen-paiement';
-import { ApiResponse } from '../../../../core/datamodel/api-response.model';
-import { VerificationCreationDataResponse } from '../../../../core/models/datamodel/verification-creation-data-response-model';
 
 
 @Injectable({

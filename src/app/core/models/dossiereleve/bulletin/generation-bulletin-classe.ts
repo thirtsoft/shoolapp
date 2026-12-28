@@ -5,5 +5,5 @@ export interface GenerationBulletinClasse {
 
     anneeScolaire?: number;
 
-    sessionSemestre?: number;
+    periodeScolaireUuid?: string;
 }

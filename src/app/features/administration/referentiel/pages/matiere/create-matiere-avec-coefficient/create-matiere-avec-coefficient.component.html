@@ -3,9 +3,13 @@
     <div class="page-header">
       <div class="row align-items-center">
         <div class="col-sm-12">
-          <h3 class="page-title">{{ title }}</h3>
+          <h3 class="page-title">
+            {{ title }}
+          </h3>
+
           <p class="text-muted mt-1 mb-0">
-            <i class="fas fa-book me-1"></i> Gestion des matières et coefficients
+            <i class="fas fa-book me-1"></i>
+            Configuration d'une matière pour un niveau
           </p>
         </div>
       </div>
@@ -13,9 +17,10 @@
 
     <div class="badge-container">
       <span class="badge badge-primary">
-        <i class="fas fa-plus-circle me-1"></i>
+        <i class="fas fa-book me-1"></i>
+
         @if (!isEdit) {
-          Nouvelle matière
+          Nouvelle association matière-niveau
         } @else {
           Modification
         }
@@ -24,43 +29,40 @@
 
     <div class="card">
       <div class="card-body p-4 p-md-5">
-        <div class="step-indicator">
-          <div class="step active">
-            <span class="step-number">1</span>
-            <span class="step-label">Matière</span>
-          </div>
-          <div class="step-line"></div>
-          <div class="step">
-            <span class="step-number">2</span>
-            <span class="step-label">Coefficients</span>
-          </div>
-        </div>
+        <form [formGroup]="matiereNiveauForm" (ngSubmit)="submit()">
+          <!-- ================================================= -->
+          <!-- MATIERE / NIVEAU -->
+          <!-- ================================================= -->
 
-        <form
-          [formGroup]="matiereAvecCoeficientFormGroup"
-          (ngSubmit)="ajouterUneMAtiereAvecCoefficient()"
-        >
-          <input type="hidden" formControlName="id" />
+          <div class="section-title">
+            <i class="fas fa-book me-2"></i>
+            Matière et niveau
+          </div>
 
           <div class="row form-row">
             <div class="col-lg-6 col-sm-12">
               <div class="form-group">
                 <label class="form-label">
-                  Code <span class="text-danger">*</span>
-                  <i class="fas fa-barcode ms-1 text-muted"></i>
+                  Matière
+                  <span class="text-danger">*</span>
                 </label>
-                <input
-                  type="text"
-                  class="form-control"
-                  formControlName="code"
-                  placeholder="Ex: MATH01"
-                  required
-                />
+
+                <select class="form-select" formControlName="matiereId">
+                  <option [ngValue]="null">— Sélectionnez une matière —</option>
+
+                  @for (matiere of matiereList; track matiere.id) {
+                    <option [ngValue]="matiere.id">
+                      {{ matiere.code }} -
+                      {{ matiere.libelle }}
+                    </option>
+                  }
+                </select>
+
                 @if (
-                  matiereAvecCoeficientFormGroup.get('code')?.invalid &&
-                  matiereAvecCoeficientFormGroup.get('code')?.touched
+                  matiereNiveauForm.get('matiereId')?.invalid &&
+                  matiereNiveauForm.get('matiereId')?.touched
                 ) {
-                  <div class="invalid-feedback">Le code est requis</div>
+                  <div class="invalid-feedback d-block">La matière est obligatoire.</div>
                 }
               </div>
             </div>
@@ -68,162 +70,466 @@
             <div class="col-lg-6 col-sm-12">
               <div class="form-group">
                 <label class="form-label">
-                  Libellé <span class="text-danger">*</span>
-                  <i class="fas fa-tag ms-1 text-muted"></i>
+                  Niveau
+                  <span class="text-danger">*</span>
                 </label>
-                <input
-                  type="text"
-                  class="form-control"
-                  formControlName="libelle"
-                  placeholder="Ex: Mathématiques"
-                  required
-                />
+
+                <select class="form-select" formControlName="niveauId">
+                  <option [ngValue]="null">— Sélectionnez un niveau —</option>
+
+                  @for (niveau of niveauList; track niveau.id) {
+                    <option [ngValue]="niveau.id">
+                      {{ niveau.libelle }}
+                    </option>
+                  }
+                </select>
+
                 @if (
-                  matiereAvecCoeficientFormGroup.get('libelle')?.invalid &&
-                  matiereAvecCoeficientFormGroup.get('libelle')?.touched
+                  matiereNiveauForm.get('niveauId')?.invalid &&
+                  matiereNiveauForm.get('niveauId')?.touched
                 ) {
-                  <div class="invalid-feedback">Le libellé est requis</div>
+                  <div class="invalid-feedback d-block">Le niveau est obligatoire.</div>
                 }
               </div>
             </div>
           </div>
 
+          <!-- ================================================= -->
+          <!-- CYCLE -->
+          <!-- ================================================= -->
+
+          @if (selectedNiveau) {
+            <div class="cycle-info mt-3">
+              <div class="d-flex align-items-center gap-2">
+                <i class="fas fa-layer-group"></i>
+
+                <span>
+                  Cycle :
+                  <strong>
+                    {{ selectedNiveau.codeCycle }}
+                  </strong>
+                </span>
+              </div>
+
+              @if (isElementaire) {
+                <small class="text-muted">
+                  Pour le cycle élémentaire, aucun coefficient n'est demandé.
+                </small>
+              } @else if (isCollegeLycee) {
+                <small class="text-muted">
+                  Sans composante, un coefficient est obligatoire. Avec des composantes, le
+                  coefficient peut être configuré au niveau de la matière ou des composantes.
+                </small>
+              }
+            </div>
+          }
+
+          <!-- ================================================= -->
+          <!-- PARAMETRES MATIERE -->
+          <!-- ================================================= -->
+
           <div class="divider"></div>
 
-          <div class="add-button-container">
-            <button type="button" class="btn-add" (click)="onAddCoefficientItem()">
-              <i class="fas fa-plus-circle me-2"></i>Ajouter un coefficient
+          <div class="section-title">
+            <i class="fas fa-calculator me-2"></i>
+            Paramètres de la matière
+          </div>
+
+          <div class="row form-row">
+            <div class="col-lg-6 col-sm-12">
+              <div class="form-group">
+                <label class="form-label"> Barème </label>
+
+                <input
+                  type="number"
+                  class="form-control"
+                  formControlName="bareme"
+                  min="0"
+                  step="0.5"
+                  placeholder="Ex : 20"
+                />
+
+                @if (
+                  matiereNiveauForm.get('bareme')?.invalid &&
+                  matiereNiveauForm.get('bareme')?.touched
+                ) {
+                  <div class="invalid-feedback d-block">
+                    Le barème doit être supérieur ou égal à zéro.
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="col-lg-6 col-sm-12">
+              <div class="form-group">
+                <label class="form-label"> Statut </label>
+
+                <div class="form-check form-switch mt-2">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    formControlName="actif"
+                    id="actif"
+                  />
+
+                  <label class="form-check-label" for="actif"> Association active </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ================================================= -->
+          <!-- COMPOSANTES -->
+          <!-- ================================================= -->
+
+          <div class="divider"></div>
+
+          <div class="section-header">
+            <div>
+              <div class="section-title mb-1">
+                <i class="fas fa-list me-2"></i>
+                Composantes de la matière
+              </div>
+
+              <p class="text-muted mb-0">Les composantes sont facultatives pour tous les cycles.</p>
+            </div>
+
+            <button type="button" class="btn btn-outline-primary" (click)="addComposante()">
+              <i class="fas fa-plus me-1"></i>
+              Ajouter une composante
             </button>
           </div>
 
-          <div class="divider"></div>
+          @if (composantes.length === 0) {
+            <div class="empty-state">
+              <i class="fas fa-list-ul"></i>
 
-          <div formArrayName="coefficientMatiereAddEditDTOList">
-            @for (coeffItem of coefficientMatiereAddEditDTOList().controls; track $index) {
-              <div class="coefficient-card" [formGroupName]="$index">
-                <div class="card-header-custom">
-                  <h4 class="card-title-custom">
-                    <i class="fas fa-chart-line me-2"></i>Coefficient {{ $index + 1 }}
-                  </h4>
-                  @if ($index > 0) {
-                    <button
-                      type="button"
-                      class="btn-remove"
-                      (click)="removeCoefficientItem($index)"
-                    >
-                      <i class="fas fa-trash-alt me-1"></i> Supprimer
-                    </button>
-                  }
-                </div>
+              <div>
+                <strong> Aucune composante </strong>
 
-                <div class="row form-row">
-                  <div class="col-lg-4 col-sm-12">
-                    <div class="form-group">
-                      <label class="form-label">
-                        Niveau <span class="text-danger">*</span>
-                        <i class="fas fa-chalkboard-user ms-1 text-muted"></i>
-                      </label>
-                      <select class="form-select" formControlName="niveau" required>
-                        <option value="" disabled selected>— Sélectionnez un niveau —</option>
-                        @for (item of niveauList; track item.id) {
-                          <option [value]="item.id">{{ item.libelle }}</option>
-                        }
-                      </select>
-                    </div>
-                  </div>
-
-                  <div class="col-lg-4 col-sm-12">
-                    <div class="form-group">
-                      <label class="form-label">
-                        Coefficient <span class="text-danger">*</span>
-                        <i class="fas fa-calculator ms-1 text-muted"></i>
-                      </label>
-                      <input
-                        type="number"
-                        class="form-control"
-                        formControlName="coefficient"
-                        placeholder="Ex: 2"
-                        step="0.5"
-                        min="0"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div class="col-lg-4 col-sm-12">
-                    <div class="form-group">
-                      <label class="form-label">
-                        Série
-                        <i class="fas fa-layer-group ms-1 text-muted"></i>
-                      </label>
-                      <select class="form-select" formControlName="serie">
-                        <option value="" disabled selected>— Sélectionnez une série —</option>
-                        @for (item of serieList; track item.id) {
-                          <option [value]="item.id">{{ item.libelle }}</option>
-                        }
-                      </select>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            }
-          </div>
-
-          @if (
-            matiereAvecCoeficientFormGroup.get('libelle')?.value &&
-            coefficientMatiereAddEditDTOList().length > 0
-          ) {
-            <div class="recap-card">
-              <div class="d-flex align-items-center gap-3">
-                <div class="recap-icon">
-                  <i class="fas fa-book"></i>
-                </div>
-                <div class="recap-content">
-                  <span class="recap-label">Récapitulatif</span>
-                  <span class="recap-value">
-                    Matière
-                    <strong
-                      >{{ matiereAvecCoeficientFormGroup.get('code')?.value }} -
-                      {{ matiereAvecCoeficientFormGroup.get('libelle')?.value }}</strong
-                    >
-                    avec
-                    <strong>{{ coefficientMatiereAddEditDTOList().length }}</strong>
-                    coefficient(s) de classe
-                  </span>
-                </div>
+                <span> Cette matière sera gérée directement sans composante. </span>
               </div>
             </div>
           }
 
-          <div class="form-actions">
+          <div formArrayName="composantes">
+            @for (composante of composantes.controls; track $index; let composanteIndex = $index) {
+              <div class="coefficient-card component-card" [formGroupName]="composanteIndex">
+                <div class="card-header-custom">
+                  <h4 class="card-title-custom">
+                    <i class="fas fa-puzzle-piece me-2"></i>
+
+                    Composante {{ composanteIndex + 1 }}
+                  </h4>
+
+                  <button
+                    type="button"
+                    class="btn-remove"
+                    (click)="removeComposante(composanteIndex)"
+                  >
+                    <i class="fas fa-trash-alt me-1"></i>
+                    Supprimer
+                  </button>
+                </div>
+
+                <div class="row form-row">
+                  <div class="col-lg-3 col-sm-12">
+                    <label class="form-label">
+                      Code
+                      <span class="text-danger">*</span>
+                    </label>
+
+                    <input
+                      type="text"
+                      class="form-control"
+                      formControlName="code"
+                      placeholder="Ex : ORAL"
+                    />
+                  </div>
+
+                  <div class="col-lg-4 col-sm-12">
+                    <label class="form-label">
+                      Libellé
+                      <span class="text-danger">*</span>
+                    </label>
+
+                    <input
+                      type="text"
+                      class="form-control"
+                      formControlName="libelle"
+                      placeholder="Ex : Expression orale"
+                    />
+                  </div>
+
+                  <div class="col-lg-2 col-sm-12">
+                    <label class="form-label"> Barème </label>
+
+                    <input
+                      type="number"
+                      class="form-control"
+                      formControlName="bareme"
+                      min="0"
+                      step="0.5"
+                      placeholder="Ex : 20"
+                    />
+                  </div>
+
+                  <div class="col-lg-2 col-sm-12">
+                    <label class="form-label">
+                      Ordre
+                      <span class="text-danger">*</span>
+                    </label>
+
+                    <input type="number" class="form-control" formControlName="ordre" min="1" />
+                  </div>
+
+                  <div class="col-lg-1 col-sm-12">
+                    <label class="form-label"> Actif </label>
+
+                    <div class="form-check form-switch mt-2">
+                      <input class="form-check-input" type="checkbox" formControlName="actif" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- ============================================= -->
+                <!-- COEFFICIENTS COMPOSANTE -->
+                <!-- ============================================= -->
+
+                @if (isCollegeLycee) {
+                  <div class="component-coefficient-header">
+                    <div>
+                      <strong> Coefficients de la composante </strong>
+
+                      <small>
+                        Configuration facultative lorsque la matière possède des composantes.
+                      </small>
+                    </div>
+
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-primary"
+                      (click)="addComposanteCoefficient(composanteIndex)"
+                    >
+                      <i class="fas fa-plus me-1"></i>
+                      Ajouter
+                    </button>
+                  </div>
+
+                  <div formArrayName="coefficients">
+                    @for (
+                      coefficient of getComposanteCoefficients(composanteIndex).controls;
+                      track $index;
+                      let coefficientIndex = $index
+                    ) {
+                      <div class="coefficient-row" [formGroupName]="coefficientIndex">
+                        <div class="row align-items-end">
+                          <div class="col-lg-5 col-sm-12">
+                            <label class="form-label">
+                              Série
+                              <span class="text-danger">*</span>
+                            </label>
+
+                            <select class="form-select" formControlName="serieClasseId">
+                              <option [ngValue]="null">— Sélectionnez une série —</option>
+
+                              @for (serie of serieList; track serie.id) {
+                                <option [ngValue]="serie.id">
+                                  {{ serie.libelle }}
+                                </option>
+                              }
+                            </select>
+                          </div>
+
+                          <div class="col-lg-5 col-sm-12">
+                            <label class="form-label">
+                              Coefficient
+                              <span class="text-danger">*</span>
+                            </label>
+
+                            <input
+                              type="number"
+                              class="form-control"
+                              formControlName="coefficient"
+                              min="0.01"
+                              step="0.5"
+                              placeholder="Ex : 2"
+                            />
+                          </div>
+
+                          <div class="col-lg-2 col-sm-12">
+                            <button
+                              type="button"
+                              class="btn btn-outline-danger w-100"
+                              (click)="
+                                removeComposanteCoefficient(composanteIndex, coefficientIndex)
+                              "
+                            >
+                              <i class="fas fa-trash"></i>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- ================================================= -->
+          <!-- COEFFICIENTS MATIERE -->
+          <!-- ================================================= -->
+
+          @if (isCollegeLycee && !hasComposantes) {
+            <div class="divider"></div>
+
+            <div class="section-header">
+              <div>
+                <div class="section-title mb-1">
+                  <i class="fas fa-chart-line me-2"></i>
+
+                  Coefficients de la matière
+
+                  <span class="text-danger">*</span>
+                </div>
+
+                <p class="text-muted mb-0">
+                  Obligatoire pour le collège et le lycée lorsqu'il n'y a aucune composante.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                class="btn btn-outline-primary"
+                (click)="addCoefficientMatiere()"
+              >
+                <i class="fas fa-plus me-1"></i>
+                Ajouter un coefficient
+              </button>
+            </div>
+
+            @if (coefficients.length === 0) {
+              <div class="alert alert-warning mt-3">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+
+                Ajoutez au moins un coefficient pour cette matière.
+              </div>
+            }
+
+            <div formArrayName="coefficients">
+              @for (coefficient of coefficients.controls; track $index) {
+                <div class="coefficient-card" [formGroupName]="$index">
+                  <div class="card-header-custom">
+                    <h4 class="card-title-custom">
+                      <i class="fas fa-chart-line me-2"></i>
+
+                      Coefficient {{ $index + 1 }}
+                    </h4>
+
+                    <button
+                      type="button"
+                      class="btn-remove"
+                      (click)="removeCoefficientMatiere($index)"
+                    >
+                      <i class="fas fa-trash-alt me-1"></i>
+                      Supprimer
+                    </button>
+                  </div>
+
+                  <div class="row form-row">
+                    <div class="col-lg-6 col-sm-12">
+                      <label class="form-label">
+                        Série
+                        <span class="text-danger">*</span>
+                      </label>
+
+                      <select class="form-select" formControlName="serieClasseId">
+                        <option [ngValue]="null">— Sélectionnez une série —</option>
+
+                        @for (serie of serieList; track serie.id) {
+                          <option [ngValue]="serie.id">
+                            {{ serie.libelle }}
+                          </option>
+                        }
+                      </select>
+                    </div>
+
+                    <div class="col-lg-6 col-sm-12">
+                      <label class="form-label">
+                        Coefficient
+                        <span class="text-danger">*</span>
+                      </label>
+
+                      <input
+                        type="number"
+                        class="form-control"
+                        formControlName="coefficient"
+                        min="0.01"
+                        step="0.5"
+                        placeholder="Ex : 2"
+                      />
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+
+          <!-- ================================================= -->
+          <!-- ELEMENTAIRE -->
+          <!-- ================================================= -->
+
+          @if (isElementaire) {
+            <div class="alert alert-info mt-4">
+              <i class="fas fa-info-circle me-2"></i>
+
+              Pour le cycle élémentaire, aucun coefficient n'est demandé. Vous pouvez simplement
+              associer la matière au niveau et, si nécessaire, définir ses composantes.
+            </div>
+          }
+
+          <!-- ================================================= -->
+          <!-- ERREUR -->
+          <!-- ================================================= -->
+
+          @if (errorMessage) {
+            <div class="alert alert-danger mt-4">
+              <i class="fas fa-exclamation-circle me-2"></i>
+
+              {{ errorMessage }}
+            </div>
+          }
+
+          <!-- ================================================= -->
+          <!-- ACTIONS -->
+          <!-- ================================================= -->
+
+          <div class="form-actions mt-4">
             <button
               type="button"
               class="btn btn-secondary"
               routerLink="/admin/referentiel/matieres"
+              [disabled]="isSaving"
             >
-              <i class="fas fa-times me-2"></i>Annuler
+              <i class="fas fa-times me-2"></i>
+              Annuler
             </button>
-            <button
-              type="submit"
-              class="btn btn-primary"
-              [disabled]="!matiereAvecCoeficientFormGroup.valid"
-            >
-              <i class="fas fa-save me-2"></i>
-              @if (!isEdit) {
-                Enregistrer la matière
+
+            <button type="submit" class="btn btn-primary" [disabled]="isSaving">
+              @if (isSaving) {
+                <i class="fas fa-spinner fa-spin me-2"></i>
+                Enregistrement...
               } @else {
-                Modifier la matière
+                <i class="fas fa-save me-2"></i>
+
+                @if (isEdit) {
+                  Modifier
+                } @else {
+                  Enregistrer
+                }
               }
             </button>
-          </div>
-
-          <!-- Message d'aide -->
-          <div class="alert-help mt-4" role="alert">
-            <i class="fas fa-info-circle me-2"></i>
-            <span>
-              Les coefficients permettent de pondérer l'importance de chaque matière dans le calcul
-              des moyennes par classe.
-            </span>
           </div>
         </form>
       </div>

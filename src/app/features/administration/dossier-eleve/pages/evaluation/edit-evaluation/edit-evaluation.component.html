@@ -3,142 +3,137 @@
     <div class="page-header">
       <div class="row align-items-center">
         <div class="col-sm-12">
-          <h3 class="page-title">{{ title }}</h3>
+          <h3 class="page-title">
+            {{ title }}
+          </h3>
+
           <p class="text-muted mt-1 mb-0">
-            <i class="fas fa-edit me-1"></i> Modification des notes de l'évaluation
+            <i class="fas fa-edit me-1"></i>
+            Modification des notes de l'évaluation
           </p>
         </div>
       </div>
     </div>
 
-    <div class="badge-container">
-      <span class="badge badge-primary"> <i class="fas fa-edit me-1"></i> Modification </span>
+    <div class="row mb-3">
+      <div class="col-sm-12">
+        <div class="badge-container">
+          <span class="badge badge-primary">
+            <i class="fas fa-edit me-1"></i>
+            Modification
+          </span>
+        </div>
+      </div>
     </div>
 
     <div class="row">
       <div class="col-12">
         <div class="card">
           <div class="card-body p-4 p-md-5">
-            <div class="step-indicator">
-              <div class="step active">
-                <span class="step-number">1</span>
-                <span class="step-label">Informations</span>
-              </div>
-              <div class="step-line"></div>
-              <div class="step active">
-                <span class="step-number">2</span>
-                <span class="step-label">Notes</span>
+            <div class="step-indicator-wrapper">
+              <div class="step-indicator">
+                <button type="button" class="btn btn-outline-secondary btn-back" (click)="goBack()">
+                  <i class="fas fa-arrow-left"></i>
+                  Retour
+                </button>
+
+                <div class="step active">
+                  <span class="step-number">1</span>
+                  <span class="step-label">Information</span>
+                </div>
+
+                <div class="step-line"></div>
+
+                <div class="step active">
+                  <span class="step-number">2</span>
+                  <span class="step-label">Notes</span>
+                </div>
               </div>
             </div>
 
             <form [formGroup]="evaluationFormGroup" (ngSubmit)="ajouterEditEvaluation()">
               <input type="hidden" formControlName="id" />
+
+              <!-- INFORMATIONS GENERALES -->
               <div class="enseignement-item">
+                <!-- TITRE / TYPE / CLASSE -->
                 <div class="row form-row">
+                  <!-- TITRE -->
                   <div class="col-lg-4 col-sm-12">
                     <div class="form-group">
                       <label class="form-label">
-                        Titre évaluation <span class="text-danger">*</span>
+                        Titre évaluation
+                        <span class="text-danger">*</span>
                         <i class="fas fa-tag ms-1 text-muted"></i>
                       </label>
+
                       <input
                         type="text"
                         class="form-control"
                         formControlName="titre"
                         placeholder="Ex: Devoir de mathématiques"
-                        [class.is-invalid]="
-                          evaluationFormGroup!.get('titre')?.invalid &&
-                          evaluationFormGroup!.get('titre')?.touched
-                        "
                       />
+
                       @if (
-                        evaluationFormGroup!.get('titre')?.invalid &&
-                        evaluationFormGroup!.get('titre')?.touched
+                        evaluationFormGroup.get('titre')?.invalid &&
+                        evaluationFormGroup.get('titre')?.touched
                       ) {
                         <div class="invalid-feedback">Le titre est requis</div>
                       }
                     </div>
                   </div>
 
+                  <!-- TYPE -->
                   <div class="col-lg-4 col-sm-12">
                     <div class="form-group">
                       <label class="form-label">
-                        Type évaluation <span class="text-danger">*</span>
+                        Type évaluation
+                        <span class="text-danger">*</span>
                         <i class="fas fa-layer-group ms-1 text-muted"></i>
                       </label>
-                      <select
-                        class="form-select"
-                        formControlName="evaluationType"
-                        required
-                        [class.is-invalid]="
-                          evaluationFormGroup!.get('evaluationType')?.invalid &&
-                          evaluationFormGroup!.get('evaluationType')?.touched
-                        "
-                      >
-                        <option value="" disabled selected>— Sélectionnez un type —</option>
+
+                      <select class="form-select" formControlName="evaluationType">
+                        <option value="" disabled>— Sélectionnez un type —</option>
+
                         @for (item of typeEvaluations; track item) {
-                          <option [value]="item">{{ item }}</option>
+                          <option [value]="item">
+                            {{ item }}
+                          </option>
                         }
                       </select>
+
                       @if (
-                        evaluationFormGroup!.get('evaluationType')?.invalid &&
-                        evaluationFormGroup!.get('evaluationType')?.touched
+                        evaluationFormGroup.get('evaluationType')?.invalid &&
+                        evaluationFormGroup.get('evaluationType')?.touched
                       ) {
-                        <div class="invalid-feedback">Le type d'évaluation est requis</div>
+                        <div class="invalid-feedback">Le type est requis</div>
                       }
                     </div>
                   </div>
 
+                  <!-- CLASSE -->
                   <div class="col-lg-4 col-sm-12">
                     <div class="form-group">
                       <label class="form-label">
-                        Mode évaluation <span class="text-danger">*</span>
-                        <i class="fas fa-cog ms-1 text-muted"></i>
-                      </label>
-                      <select
-                        class="form-select"
-                        formControlName="evaluationMode"
-                        required
-                        [class.is-invalid]="
-                          evaluationFormGroup!.get('evaluationMode')?.invalid &&
-                          evaluationFormGroup!.get('evaluationMode')?.touched
-                        "
-                      >
-                        <option value="" disabled selected>— Sélectionnez un mode —</option>
-                        @for (item of modeEvaluations; track item) {
-                          <option [value]="item">{{ item }}</option>
-                        }
-                      </select>
-                      @if (
-                        evaluationFormGroup!.get('evaluationMode')?.invalid &&
-                        evaluationFormGroup!.get('evaluationMode')?.touched
-                      ) {
-                        <div class="invalid-feedback">Le mode d'évaluation est requis</div>
-                      }
-                    </div>
-                  </div>
-                </div>
-
-                <div class="row form-row">
-                  <div class="col-lg-4 col-sm-12">
-                    <div class="form-group">
-                      <label class="form-label">
-                        Classe <span class="text-danger">*</span>
+                        Classe
+                        <span class="text-danger">*</span>
                         <i class="fas fa-chalkboard-user ms-1 text-muted"></i>
                       </label>
+
                       <select
                         class="form-select"
                         formControlName="classeId"
                         (change)="onClasseSelected()"
-                        required
                       >
-                        <option value="" disabled selected>— Sélectionnez une classe —</option>
+                        <option value="" disabled>— Sélectionnez une classe —</option>
+
                         @for (item of classeList; track item.id) {
                           <option [ngValue]="item.id">
                             {{ item.libelle }}
                           </option>
                         }
                       </select>
+
                       @if (
                         evaluationFormGroup.get('classeId')?.invalid &&
                         evaluationFormGroup.get('classeId')?.touched
@@ -147,198 +142,275 @@
                       }
                     </div>
                   </div>
+                </div>
 
+                <!-- ENSEIGNEMENT / MATIERE-NIVEAU / COMPOSANTE -->
+                <div class="row form-row">
+                  <!-- ENSEIGNEMENT -->
                   <div class="col-lg-4 col-sm-12">
                     <div class="form-group">
                       <label class="form-label">
-                        Enseignement <span class="text-danger">*</span>
+                        Enseignement
+                        <span class="text-danger">*</span>
                         <i class="fas fa-chalkboard-teacher ms-1 text-muted"></i>
                       </label>
+
                       <select
                         class="form-select"
                         formControlName="enseignementId"
-                        required
-                        [class.is-invalid]="
-                          evaluationFormGroup!.get('enseignementId')?.invalid &&
-                          evaluationFormGroup!.get('enseignementId')?.touched
-                        "
+                        (change)="onEnseignementSelected()"
                       >
-                        <option value="" disabled selected>— Sélectionnez un enseignement —</option>
+                        <option value="" disabled>— Sélectionnez un enseignement —</option>
+
                         @for (item of enseignementList; track item.id) {
                           <option [ngValue]="item.id">
-                            {{ item.enseignant }} - {{ item.matiere }} - {{ item.classe }} -
+                            {{ item.enseignant }}
+                            -
+                            {{ item.matiereNiveauLibelle }}
+                            -
+                            {{ item.classe }}
+                            -
                             {{ item.anneeScolaire }}
                           </option>
                         }
                       </select>
+
                       @if (
-                        evaluationFormGroup!.get('enseignementId')?.invalid &&
-                        evaluationFormGroup!.get('enseignementId')?.touched
+                        evaluationFormGroup.get('enseignementId')?.invalid &&
+                        evaluationFormGroup.get('enseignementId')?.touched
                       ) {
                         <div class="invalid-feedback">L'enseignement est requis</div>
                       }
                     </div>
                   </div>
 
+                  <!-- MATIERE / NIVEAU -->
                   <div class="col-lg-4 col-sm-12">
                     <div class="form-group">
                       <label class="form-label">
-                        Semestre <span class="text-danger">*</span>
-                        <i class="fas fa-cog ms-1 text-muted"></i>
+                        Matière / Niveau
+                        <span class="text-danger">*</span>
+                        <i class="fas fa-book ms-1 text-muted"></i>
                       </label>
-                      <select
-                        class="form-select"
-                        formControlName="sessionSemestre"
-                        required
-                        [class.is-invalid]="
-                          evaluationFormGroup!.get('sessionSemestre')?.invalid &&
-                          evaluationFormGroup!.get('sessionSemestre')?.touched
-                        "
-                      >
-                        <option value="" disabled selected>— Sélectionnez un semestre —</option>
-                        @for (item of sessionSemestreList; track item.id) {
-                          <option [ngValue]="item.id">
-                            {{ item.semestre }} - {{ item.anneeScolaire }}
+
+                      <select class="form-select" formControlName="matiereNiveauUuid">
+                        <option value="" disabled>— Matière-niveau —</option>
+
+                        @for (item of matiereNiveauList; track item.uuid) {
+                          <option [ngValue]="item.uuid">
+                            {{ item.matiereLibelle }}
+                            -
+                            {{ item.niveauLibelle }}
                           </option>
                         }
                       </select>
+
+                      <small class="form-text text-muted">
+                        La matière-niveau est déterminée par l'enseignement.
+                      </small>
+
                       @if (
-                        evaluationFormGroup!.get('sessionSemestre')?.invalid &&
-                        evaluationFormGroup!.get('sessionSemestre')?.touched
+                        evaluationFormGroup.get('matiereNiveauUuid')?.invalid &&
+                        evaluationFormGroup.get('matiereNiveauUuid')?.touched
                       ) {
-                        <div class="invalid-feedback">Le semestre est requis</div>
+                        <div class="invalid-feedback">La matière-niveau est requise</div>
+                      }
+                    </div>
+                  </div>
+
+                  <!-- COMPOSANTE -->
+                  <div class="col-lg-4 col-sm-12">
+                    <div class="form-group">
+                      <label class="form-label">
+                        Composante matière
+                        <span class="text-muted"> (optionnel) </span>
+                        <i class="fas fa-list-ul ms-1 text-muted"></i>
+                      </label>
+
+                      <select class="form-select" formControlName="composanteMatiereUuid">
+                        <option value="">— Évaluation de la matière-niveau —</option>
+
+                        @for (item of composanteMatiereList; track item.uuid) {
+                          <option [ngValue]="item.uuid">
+                            {{ item.code }}
+
+                            @if (item.code && item.libelle) {
+                              -
+                            }
+
+                            {{ item.libelle }}
+                          </option>
+                        }
+                      </select>
+
+                      @if (
+                        composanteMatiereList.length === 0 &&
+                        evaluationFormGroup.get('matiereNiveauUuid')?.value
+                      ) {
+                        <small class="form-text text-muted">
+                          Aucune composante n'est définie pour cette matière-niveau.
+                        </small>
+                      } @else {
+                        <small class="form-text text-muted">
+                          Laissez vide pour évaluer directement la matière-niveau.
+                        </small>
                       }
                     </div>
                   </div>
                 </div>
 
+                <!-- PERIODE / DATE / HORAIRES -->
                 <div class="row form-row">
+                  <!-- PERIODE SCOLAIRE -->
                   <div class="col-lg-4 col-sm-12">
                     <div class="form-group">
                       <label class="form-label">
-                        Date <span class="text-danger">*</span>
+                        Période scolaire
+                        <span class="text-danger">*</span>
                         <i class="fas fa-calendar-alt ms-1 text-muted"></i>
                       </label>
-                      <input
-                        type="date"
-                        class="form-control"
-                        formControlName="dateEvaluation"
-                        required
-                        [class.is-invalid]="
-                          evaluationFormGroup!.get('dateEvaluation')?.invalid &&
-                          evaluationFormGroup!.get('dateEvaluation')?.touched
-                        "
-                      />
+
+                      <select class="form-select" formControlName="periodeScolaireUuid">
+                        <option value="" disabled>— Sélectionnez une période scolaire —</option>
+
+                        @for (item of periodScolaireList; track item.uuid) {
+                          <option [ngValue]="item.uuid">
+                            {{ item.decoupageCode }}
+                            -
+                            {{ item.decoupageLibelle }}
+                            -
+                            {{ item.cycleLibelle }}
+                          </option>
+                        }
+                      </select>
+
                       @if (
-                        evaluationFormGroup!.get('dateEvaluation')?.invalid &&
-                        evaluationFormGroup!.get('dateEvaluation')?.touched
+                        evaluationFormGroup.get('periodeScolaireUuid')?.invalid &&
+                        evaluationFormGroup.get('periodeScolaireUuid')?.touched
+                      ) {
+                        <div class="invalid-feedback">La période scolaire est requise</div>
+                      }
+                    </div>
+                  </div>
+
+                  <!-- DATE -->
+                  <div class="col-lg-4 col-sm-12">
+                    <div class="form-group">
+                      <label class="form-label">
+                        Date
+                        <span class="text-danger">*</span>
+                        <i class="fas fa-calendar-alt ms-1 text-muted"></i>
+                      </label>
+
+                      <input type="date" class="form-control" formControlName="dateEvaluation" />
+
+                      @if (
+                        evaluationFormGroup.get('dateEvaluation')?.invalid &&
+                        evaluationFormGroup.get('dateEvaluation')?.touched
                       ) {
                         <div class="invalid-feedback">La date est requise</div>
                       }
                     </div>
                   </div>
 
-                  <div class="col-lg-4 col-sm-12">
+                  <!-- HEURE DEBUT -->
+                  <div class="col-lg-2 col-sm-12">
                     <div class="form-group">
                       <label class="form-label">
-                        Heure début <span class="text-danger">*</span>
+                        Heure début
+                        <span class="text-danger">*</span>
                         <i class="fas fa-clock ms-1 text-muted"></i>
                       </label>
-                      <input
-                        type="time"
-                        class="form-control"
-                        formControlName="heureDebut"
-                        [class.is-invalid]="
-                          evaluationFormGroup!.get('heureDebut')?.invalid &&
-                          evaluationFormGroup!.get('heureDebut')?.touched
-                        "
-                      />
+
+                      <input type="time" class="form-control" formControlName="heureDebut" />
+
                       @if (
-                        evaluationFormGroup!.get('heureDebut')?.invalid &&
-                        evaluationFormGroup!.get('heureDebut')?.touched
+                        evaluationFormGroup.get('heureDebut')?.invalid &&
+                        evaluationFormGroup.get('heureDebut')?.touched
                       ) {
-                        <div class="invalid-feedback">L'heure de début est requise</div>
+                        <div class="invalid-feedback">Heure début requise</div>
                       }
                     </div>
                   </div>
 
-                  <div class="col-lg-4 col-sm-12">
+                  <!-- HEURE FIN -->
+                  <div class="col-lg-2 col-sm-12">
                     <div class="form-group">
                       <label class="form-label">
-                        Heure fin <span class="text-danger">*</span>
+                        Heure fin
+                        <span class="text-danger">*</span>
                         <i class="fas fa-clock ms-1 text-muted"></i>
                       </label>
-                      <input
-                        type="time"
-                        class="form-control"
-                        formControlName="heureFin"
-                        [class.is-invalid]="
-                          evaluationFormGroup!.get('heureFin')?.invalid &&
-                          evaluationFormGroup!.get('heureFin')?.touched
-                        "
-                      />
+
+                      <input type="time" class="form-control" formControlName="heureFin" />
+
                       @if (
-                        evaluationFormGroup!.get('heureFin')?.invalid &&
-                        evaluationFormGroup!.get('heureFin')?.touched
+                        evaluationFormGroup.get('heureFin')?.invalid &&
+                        evaluationFormGroup.get('heureFin')?.touched
                       ) {
-                        <div class="invalid-feedback">L'heure de fin est requise</div>
+                        <div class="invalid-feedback">Heure fin requise</div>
                       }
                     </div>
                   </div>
                 </div>
 
+                <!-- DESCRIPTION -->
                 <div class="row form-row">
                   <div class="col-12">
                     <div class="form-group">
                       <label class="form-label">
-                        Description <span class="text-danger">*</span>
+                        Description
                         <i class="fas fa-align-left ms-1 text-muted"></i>
                       </label>
+
                       <textarea
                         class="form-control"
                         formControlName="description"
                         rows="4"
                         placeholder="Décrivez l'évaluation..."
-                        [class.is-invalid]="
-                          evaluationFormGroup!.get('description')?.invalid &&
-                          evaluationFormGroup!.get('description')?.touched
-                        "
                       ></textarea>
-                      @if (
-                        evaluationFormGroup!.get('description')?.invalid &&
-                        evaluationFormGroup!.get('description')?.touched
-                      ) {
-                        <div class="invalid-feedback">La description est requise</div>
-                      }
                     </div>
                   </div>
                 </div>
               </div>
 
+              <!-- NOTES -->
               @if (isEdit) {
                 <div class="card notes-card">
                   <div class="card-header">
-                    <h4 class="card-title"><i class="fas fa-star me-2"></i>Notes des élèves</h4>
+                    <h4 class="card-title">
+                      <i class="fas fa-star me-2"></i>
+                      Notes des élèves
+                    </h4>
                   </div>
+
                   <div class="card-body p-0">
                     <div class="table-responsive">
                       <table class="table table-hover">
                         <thead>
                           <tr>
                             <th style="min-width: 200px">
-                              <i class="fas fa-user-graduate me-1"></i>Nom & Prénom
+                              <i class="fas fa-user-graduate me-1"></i>
+                              Nom & Prénom
                             </th>
+
                             <th style="min-width: 100px">
-                              <i class="fas fa-tag me-1"></i>Type note
+                              <i class="fas fa-tag me-1"></i>
+                              Type note
                             </th>
+
                             <th style="min-width: 100px">
-                              <i class="fas fa-chart-line me-1"></i>Note /20
+                              <i class="fas fa-chart-line me-1"></i>
+                              Note /20
                             </th>
+
                             <th style="min-width: 150px">
-                              <i class="fas fa-comment me-1"></i>Appréciation
+                              <i class="fas fa-comment me-1"></i>
+                              Appréciation
                             </th>
                           </tr>
                         </thead>
+
                         <tbody formArrayName="noteEditRequestDTOList">
                           @for (note of notes.controls; track $index) {
                             <tr [formGroupName]="$index">
@@ -349,20 +421,34 @@
                                   </div>
                                 </div>
                               </td>
+
                               <td>
-                                <span class="badge-type">{{ note.get('type')?.value }}</span>
+                                <span class="badge-type">
+                                  {{ note.get('type')?.value }}
+                                </span>
                               </td>
+
                               <td>
+                                <!--  <input
+                                  type="number"
+                                  class="form-control form-control-sm"
+                                  formControlName="note"
+                                  placeholder="—"
+                                  min="0"
+                                  max="20"
+                                  step="0.5"
+                                /> -->
+
                                 <input
                                   type="number"
                                   class="form-control form-control-sm"
                                   formControlName="note"
-                                  placeholder="0"
+                                  placeholder="—"
                                   min="0"
-                                  max="20"
                                   step="0.5"
                                 />
                               </td>
+
                               <td>
                                 <input
                                   type="text"
@@ -380,14 +466,17 @@
                 </div>
               }
 
+              <!-- ACTIONS -->
               <div class="form-actions">
                 <button type="button" class="btn btn-secondary" (click)="goBack()">
-                  <i class="fas fa-times me-2"></i>Annuler
+                  <i class="fas fa-times me-2"></i>
+                  Annuler
                 </button>
+
                 <button
                   type="submit"
                   class="btn btn-primary"
-                  [disabled]="!evaluationFormGroup!.valid"
+                  [disabled]="!evaluationFormGroup.valid"
                 >
                   <i class="fas fa-save me-2"></i>
                   Enregistrer les modifications
@@ -396,9 +485,11 @@
 
               <div class="alert-help mt-4" role="alert">
                 <i class="fas fa-info-circle me-2"></i>
+
                 <span>
-                  Les notes doivent être comprises entre 0 et 20. Vous pouvez modifier les notes et
-                  les appréciations pour chaque élève.
+                  Une évaluation peut porter directement sur une matière-niveau ou sur une
+                  composante spécifique de cette matière. Les notes et appréciations peuvent être
+                  modifiées pour chaque élève.
                 </span>
               </div>
             </form>

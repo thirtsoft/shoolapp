@@ -3,7 +3,6 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { SessionSemestreAddEdit } from '../../../../../../core/models/referentiels/session-semestre';
-import { Utilisateur } from '../../../../../../core/models/utilisateur/utilisateur';
 import { ReferentielResourceService } from '../../../service/referentiel-resource.service';
 import { Semestre } from '../../../../../../core/models/referentiels/semestre';
 import { AnneeScolaire } from '../../../../../../core/models/referentiels/annee-scolaire';

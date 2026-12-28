@@ -101,7 +101,7 @@ export class CreateSemestreComponent implements OnInit {
   }
 
   goBack() {
-    this.router.navigate(['admin/referentiel/semestres'])
+    void this.router.navigate(['admin/referentiel/semestres'])
   }
 
 }

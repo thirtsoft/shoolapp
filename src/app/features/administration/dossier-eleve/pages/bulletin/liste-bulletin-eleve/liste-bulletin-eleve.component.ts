@@ -3,10 +3,11 @@ import { IFilterConfig } from '../../../../../../core/filtered-config/FiltreConf
 import { GenericTableDossierComponent } from '../../../../../../core/generic/generic-table-dossier/generic-table-dossier.component';
 import { ClasseResponse } from '../../../../../../core/models/planification/cours-calendrier-response';
 import { AnneeScolaire } from '../../../../../../core/models/referentiels/annee-scolaire';
-import { Semestre } from '../../../../../../core/models/referentiels/semestre';
 import { PlanificationResourceService } from '../../../../planification/services/planification-resource.service';
-import { ReferentielService } from '../../../../referentiel/service/referentiel.service';
 import { DossierResourceService } from '../../../service/dossier-resource.service';
+import { PeriodeScolaireList } from '../../../../../../core/models/referentiels/periode-scolaire-list-response';
+import { ReferentielResourceService } from '../../../../referentiel/service/referentiel-resource.service';
+import { BulletinPdfService } from '../service/bulletin-pdf-service';
 
 
 @Component({
@@ -37,7 +38,7 @@ export class ListeBulletinEleveComponent implements OnInit {
   tableSizes = [10, 20, 50, 100];
 
   anneesScolairesList: any[] = [];
-  semestreList: any[] = [];
+  periodesScolairesList: any[] = [];
   classeList: ClasseResponse[] = [];
 
   tableFilters: IFilterConfig[] = [];
@@ -45,8 +46,9 @@ export class ListeBulletinEleveComponent implements OnInit {
   hasActiveFilters: boolean = false;
 
   private readonly dossierEleveService = inject(DossierResourceService);
-  private readonly referentielService = inject(ReferentielService);
+  private readonly referentielResourceService = inject(ReferentielResourceService);
   private readonly planificationResource = inject(PlanificationResourceService);
+  private readonly bulletinPdfService = inject(BulletinPdfService);
 
   ngOnInit(): void {
     this.chargerLesBulletins();
@@ -54,13 +56,13 @@ export class ListeBulletinEleveComponent implements OnInit {
 
   async chargerLesBulletins() {
     try {
-      const [classe, semestre, annees]: any = await Promise.all([
+      await Promise.all([
         this.getClasseList(),
-        this.getSemestreList(),
+        this.getPeriodesScolairesList(),
         this.getAnneeScolaires(),
 
       ]);
-      this.initialisationDesFiltres(classe, semestre, annees);
+      this.initialisationDesFiltres();
       this.chargerLesDonnees(false);
     } catch (error) {
       console.error('Erreur chargement données:', error);
@@ -82,7 +84,7 @@ export class ListeBulletinEleveComponent implements OnInit {
 
   getAnneeScolaires(): Promise<AnneeScolaire[]> {
     return new Promise((resolve, reject) => {
-      this.referentielService.getAllAnneeScolaires().subscribe({
+      this.referentielResourceService.getResourceList('anneescolaire').subscribe({
         next: (data: any) => {
           this.anneesScolairesList = data;
           resolve(data);
@@ -92,11 +94,11 @@ export class ListeBulletinEleveComponent implements OnInit {
     });
   }
 
-  getSemestreList(): Promise<Semestre[]> {
+  getPeriodesScolairesList(): Promise<PeriodeScolaireList[]> {
     return new Promise((resolve, reject) => {
-      this.referentielService.getAllSemestres().subscribe({
+      this.referentielResourceService.getResourceList('periodes-scolaires').subscribe({
         next: (data: any) => {
-          this.semestreList = data;
+          this.periodesScolairesList = data as PeriodeScolaireList[];
           resolve(data);
         },
         error: (err: any) => reject(err)
@@ -128,11 +130,12 @@ export class ListeBulletinEleveComponent implements OnInit {
 
         this.columns = [
           { key: 'eleve', header: 'Elève' },
-          { key: 'sessionSemestre', header: 'Semestre' },
+          { key: 'periodeScolaire', header: 'Période scolaire' },
           { key: 'anneeScolaire', header: 'Année scolaire' },
-          { key: 'appreciation_general', header: 'Appreciation' },
+          { key: 'moyenneGenerale', header: 'Moy. générale' },
+          { key: 'rang', header: 'Rang' },
           { key: 'bulletin', header: 'Bulletin' },
-          { key: 'dateCreation', header: 'Date' },
+          { key: 'dateGeneration', header: 'Date' },
         ];
 
         this.bulletinData = this.bulletinData.map((item: any) => ({
@@ -148,7 +151,7 @@ export class ListeBulletinEleveComponent implements OnInit {
     });
   }
 
-  initialisationDesFiltres(classes: any[], semestre: any[], annees: any[]) {
+  initialisationDesFiltres() {
     this.tableFilters = [
       {
         key: 'nomPrenom',
@@ -160,26 +163,27 @@ export class ListeBulletinEleveComponent implements OnInit {
         key: 'classe',
         label: 'Classe',
         type: 'select',
-        options: classes.map(c => ({
+        options: this.classeList.map(c => ({
           value: c.id,
           label: c.libelle
         })),
       },
       {
-        key: 'semestre',
-        label: 'Semestre',
+        key: 'periodeScolaireUuid',
+        label: 'Période scolaire',
         type: 'select',
-        options: semestre.map(c => ({
-          value: c.id,
-          label: c.libelle
+        options: this.periodesScolairesList.map(periode => ({
+          value: periode.uuid,
+          label: periode.decoupageLibelle
         })),
       },
+
 
       {
         key: 'anneeScolaire',
         label: 'Année scolaire',
         type: 'select',
-        options: annees.map(a => ({
+        options: this.anneesScolairesList.map(a => ({
           value: a.id,
           label: `${a.libelle}`
         }))
@@ -210,8 +214,8 @@ export class ListeBulletinEleveComponent implements OnInit {
       filtreObj.classe = this.activeFilters.classe;
     }
 
-    if (this.activeFilters.semestre) {
-      filtreObj.semestre = this.activeFilters.semestre;
+    if (this.activeFilters.periodeScolaireUuid) {
+      filtreObj.periodeScolaireUuid = this.activeFilters.periodeScolaireUuid;
     }
 
     if (this.activeFilters?.anneeScolaire) {
@@ -246,7 +250,7 @@ export class ListeBulletinEleveComponent implements OnInit {
   resetFilters() {
     this.activeFilters = {};
     this.hasActiveFilters = false;
-    this.initialisationDesFiltres(this.classeList, this.semestreList, this.anneesScolairesList);
+    this.initialisationDesFiltres();
     this.currentPage = 0;
     this.chargerLesDonnees(false);
   }
@@ -256,4 +260,11 @@ export class ListeBulletinEleveComponent implements OnInit {
     return dateString.split('T')[0];
   }
 
+  onBulletinClick(row: any): void {
+    if (!row?.id) {
+      return;
+    }
+
+    this.bulletinPdfService.generer(row.id);
+  }
 }

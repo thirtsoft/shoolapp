@@ -20,18 +20,18 @@ export interface Evaluation {
 
   etatId?: number;
 
-  semestre?: number;
+  periodeScolaireUuid?: string;
 
-  sessionSemestre?: number;
+  matiereNiveauUuid?: string;
 
-  createur?: number;
+  composanteMatiereUuid?: string;
 
   heureDebut?: string;
 
   heureFin?: string;
 
-  ecole?: number;
 
   actif?: number;
+
 
 }

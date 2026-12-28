@@ -5,6 +5,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { IFilterConfig } from '../../../../../core/filtered-config/FiltreConfiguration';
 import { GenericTableDossierComponent } from '../../../../../core/generic/generic-table-dossier/generic-table-dossier.component';
+import { PeriodeScolaireList } from '../../../../../core/models/referentiels/periode-scolaire-list-response';
 import { CommonService } from '../../../../../core/services/common.service';
 import { DossierResourceService } from '../../../../administration/dossier-eleve/service/dossier-resource.service';
 import { ReferentielResourceService } from '../../../../administration/referentiel/service/referentiel-resource.service';
@@ -13,10 +14,7 @@ import { ParentSessionService } from '../../../service/parent-session.service';
 @Component({
   selector: 'app-list-absence-eleve',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    GenericTableDossierComponent
-  ],
+  imports: [ReactiveFormsModule, GenericTableDossierComponent],
   templateUrl: './list-absence-eleve.component.html',
   styleUrls: ['./list-absence-eleve.component.css']
 })
@@ -37,7 +35,7 @@ export class ListAbsenceEleveComponent implements OnInit {
   totalElements = 0;
   tableSizes = [5, 10, 20, 50, 100];
 
-  sessionSemestreList: any[] = [];
+  periodesScolairesList: PeriodeScolaireList[] = [];
   moisList: any[] = [];
 
   tableFilters: IFilterConfig[] = [];
@@ -70,14 +68,14 @@ export class ListAbsenceEleveComponent implements OnInit {
     this.isLoading = true;
 
     forkJoin({
-      semestres: this.referentielResourceService.getResourceList('sessionsemestre'),
+      periodeScolaires: this.referentielResourceService.getResourceList('periodes-scolaires'),
       mois: this.commonService.getAllMois()
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result: any) => {
 
-          this.sessionSemestreList = result.semestres || [];
+          this.periodesScolairesList = result.periodeScolaires || [];
           this.moisList = result.mois || [];
 
           this.initialisationDesFiltres();
@@ -88,26 +86,6 @@ export class ListAbsenceEleveComponent implements OnInit {
         error: (error) => {
           console.error('Erreur chargement des filtres:', error);
           this.isLoading = false;
-        }
-      });
-  }
-
-  private chargerLesDonneesFiltre() {
-    this.referentielResourceService
-      .getResourceList('sessionsemestre')
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (data: any) => {
-          this.sessionSemestreList = data;
-        }
-      });
-
-    this.commonService
-      .getAllMois()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (data: any) => {
-          this.moisList = data;
         }
       });
   }
@@ -164,8 +142,8 @@ export class ListAbsenceEleveComponent implements OnInit {
             header: 'Élève'
           },
           {
-            key: 'sessionSemestre',
-            header: 'Semestre'
+            key: 'periodeScolaire',
+            header: 'Période scolaire'
           },
           {
             key: 'anneeScolare',
@@ -202,12 +180,12 @@ export class ListAbsenceEleveComponent implements OnInit {
     this.tableFilters = [
 
       {
-        key: 'semestre',
-        label: 'Semestre',
+        key: 'periodeScolaireUuid',
+        label: 'Période scolaire',
         type: 'select',
-        options: this.sessionSemestreList.map(c => ({
-          value: c.id,
-          label: c.semestre
+        options: this.periodesScolairesList.map(c => ({
+          value: c.uuid,
+          label: c.decoupageLibelle
         }))
       },
 
@@ -244,8 +222,8 @@ export class ListAbsenceEleveComponent implements OnInit {
 
     const filtreObj: any = {};
 
-    if (this.activeFilters.semestre) {
-      filtreObj.semestre = this.activeFilters.semestre;
+    if (this.activeFilters.periodeScolaireUuid) {
+      filtreObj.periodeScolaireUuid = this.activeFilters.periodeScolaireUuid;
     }
 
     if (this.activeFilters.mois) {

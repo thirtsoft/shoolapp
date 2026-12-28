@@ -1,8 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { FormGroup } from '@angular/forms';
 import { IFilterConfig } from '../../../../../core/filtered-config/FiltreConfiguration';
 import { GenericTableReferentielComponent } from '../../../../../core/generic/generic-table-referentiel/generic-table-referentiel.component';
-import { Matiere } from '../../../../../core/models/referentiels/matiere';
 import { ReferentielResourceService } from '../../service/referentiel-resource.service';
 
 @Component({
@@ -13,14 +11,10 @@ import { ReferentielResourceService } from '../../service/referentiel-resource.s
   styleUrls: ['./matiere.component.css']
 })
 export class MatiereComponent implements OnInit {
-  errorMessage?: string;
-  matieres: Matiere[] = [];
-  matiereId?: number;
-  matiereFormGroup!: FormGroup;
 
+  errorMessage?: string;
   isEdit: boolean = true;
   isLoading: boolean = false;
-  filteredDataMatiere: any;
   isLockable: boolean = true;
   isTable: boolean = true;
   deleteEndpoint = "matiere";
@@ -81,21 +75,24 @@ export class MatiereComponent implements OnInit {
       const filtreParam = this.construireParametreDeFiltre();
 
       apiCall = this.refentielResource.fetchFilterDataTable(
-        'matiere',
+        'matieres-niveaux',
         this.currentPage,
         this.pageSize,
         filtreParam)
 
     } else {
-      apiCall = this.refentielResource.getResourcePaged('matiere', this.currentPage, this.pageSize);
+      apiCall = this.refentielResource.getResourcePaged('matieres-niveaux', this.currentPage, this.pageSize);
     }
     apiCall.subscribe({
       next: (response) => {
         this.matiereData = response.data?.content || [];
         this.totalElements = response.data?.totalElements || 0;
         this.columns = [
-          { key: 'code', header: 'Code' },
-          { key: 'libelle', header: 'Libellé' },
+          { key: 'matiereCode', header: 'Code' },
+          { key: 'matiereLibelle', header: 'Libellé' },
+          { key: 'niveauLibelle', header: 'Niveau' },
+          { key: 'bareme', header: 'Barème' },
+
         ];
         this.matiereData = this.matiereData.map((item: any) => ({
           ...item,

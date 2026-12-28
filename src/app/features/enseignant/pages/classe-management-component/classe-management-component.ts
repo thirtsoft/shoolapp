@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { IFilterConfig } from '../../../../core/filtered-config/FiltreConfiguration';
@@ -20,10 +20,8 @@ import { EnseignementContextService, GestionClasseContext } from '../../service/
 import { CahierTexteEnseignantComponent } from '../cahiertexte/cahier-texte-enseignant-component/cahier-texte-enseignant-component';
 import { ListEvaluationEnseignantComponent } from '../evaluation/list-evaluation-enseignant/list-evaluation-enseignant.component';
 import { ListExerciceComponent } from '../exercice/list-exercice/list-exercice.component';
-
-// ─────────────────────────────────────────────────────────────
-// Interfaces
-// ─────────────────────────────────────────────────────────────
+import { PeriodeScolaireList } from '../../../../core/models/referentiels/periode-scolaire-list-response';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 export interface Eleve {
   id: number;
@@ -147,15 +145,16 @@ export class ClasseManagementComponent implements OnInit {
 
   showCreationCahierTexte = signal(false);
 
-  private readonly route = inject(ActivatedRoute);
+  periodScolaireList: PeriodeScolaireList[] = [];
+
   private readonly planification = inject(PlanificationResourceService);
   private readonly toastService = inject(ToastrService);
   private readonly activeRoute = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly _formBuilder = inject(FormBuilder);
   private readonly commonService = inject(CommonService);
   private readonly enseignementContextService = inject(EnseignementContextService);
   private readonly dossierResource = inject(DossierResourceService);
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
     this.classeId = Number(this.activeRoute.snapshot.params['id']);
@@ -264,6 +263,30 @@ export class ClasseManagementComponent implements OnInit {
     }
   }
 
+    private getPeriodeScolaireByCycleId(cycleId: number): void {
+    this.planification
+      .getResourceListByElement('periodes-scolaires-par-cylce', cycleId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data) => {
+          this.periodScolaireList = data as PeriodeScolaireList[];
+        },
+        error: (error) => {
+          console.error(
+            'Erreur lors du chargement des périodes scolaires :',
+            error
+          );
+
+          this.periodScolaireList = [];
+
+          this.toastService.error(
+            'Erreur',
+            'Impossible de charger les périodes scolaires.'
+          );
+        }
+      });
+  }
+/* 
   getSessionSemestreList(): Promise<SessionSemestre[]> {
     return new Promise(
       (resolve, reject) => {
@@ -281,7 +304,7 @@ export class ClasseManagementComponent implements OnInit {
           });
       }
     );
-  }
+  } */
 
   getEvaluationsList(): Promise<EvaluationEditRequest[]> {
     return new Promise(
@@ -362,8 +385,8 @@ export class ClasseManagementComponent implements OnInit {
             header: 'Date'
           },
           {
-            key: 'sessionSemestre',
-            header: 'Semestre'
+            key: 'periodeScolaireUuid',
+            header: 'Période scolaire'
           },
           {
             key: 'attendanceStatus',
@@ -414,13 +437,13 @@ export class ClasseManagementComponent implements OnInit {
     this.tableFilters = [
 
       {
-        key: 'sessionSemestre',
-        label: 'Semestre',
+        key: 'periodeScolaireUuid',
+        label: 'Période scolaire',
         type: 'select',
-        options: this.sessionSemestreList.map(
+        options: this.periodScolaireList.map(
           s => ({
-            value: s.id,
-            label: `${s.semestre}`
+            value: s.uuid,
+            label: `${s.decoupageLibelle}`
           })
         )
       },
@@ -677,37 +700,16 @@ export class ClasseManagementComponent implements OnInit {
           inscriptions.map(
             (inscription: any) => ({
 
-              inscriptionId:
-                inscription.inscriptionId,
-
-              eleveId:
-                inscription.eleveId,
-
-              nom:
-                inscription.nom ?? '',
-
-              prenom:
-                inscription.prenom ?? '',
-
-              nomComplet:
-                inscription.nomComplet ?? '',
-
-              sexe:
-                inscription.sexe === 'Féminin'
-                  ? 'F'
-                  : 'M',
-
-              classeId:
-                inscription.classeId,
-
-              anneeScolaireId:
-                inscription.anneeScolaireId,
-
-              attendanceStatus:
-                'PRESENCE',
-
-              justified:
-                false
+              inscriptionId:                inscription.inscriptionId,
+              eleveId:                inscription.eleveId,
+              nom:                inscription.nom ?? '',
+              prenom:                inscription.prenom ?? '',
+              nomComplet:                inscription.nomComplet ?? '',
+              sexe:                inscription.sexe === 'Féminin'? 'F': 'M',
+              classeId:                inscription.classeId,
+              anneeScolaireId:                inscription.anneeScolaireId,
+              attendanceStatus:                'PRESENCE',
+              justified:                false
 
             })
           );
@@ -800,7 +802,7 @@ export class ClasseManagementComponent implements OnInit {
     );
   }
 
-  sauvegarderAppel(): void {
+  sauvegarderAppelV1(): void {
     if (this.appelDejaEffectue()) {
       this.toastService.warning("L'appel a déjà été effectué pour ce cours aujourd'hui.");
       return;
@@ -867,12 +869,8 @@ export class ClasseManagementComponent implements OnInit {
       return;
     }
 
-    const attendanceDate = this.getDateLocale();
-
     const request: FaireAppelRequest = {
       courseId,
-      anneeScolaireId: Number(anneeScolaireId),
-      attendanceDate,
       presences:
         this.eleves().map(
           eleve => {
@@ -902,7 +900,7 @@ export class ClasseManagementComponent implements OnInit {
 
     this.isSavingAppel.set(true);
 
-    this.dossierResource.faireAppel(request).subscribe({
+    this.dossierResource.faireAppelV1(request).subscribe({
       next: (response: any) => {
         const attendances: AttendanceRecordResponse[] =
           Array.isArray(response?.data) ? response.data : [];
@@ -937,6 +935,147 @@ export class ClasseManagementComponent implements OnInit {
       }
 
     });
+  }
+
+  sauvegarderAppel(): void {
+
+    if (this.appelDejaEffectue()) {
+      this.toastService.warning("L'appel a déjà été effectué pour ce cours aujourd'hui.");
+      return;
+    }
+
+    const courseId = this.courseId;
+
+    if (!courseId) {
+      this.toastService.error('Impossible de déterminer le cours concerné.');
+      return;
+    }
+
+    const contexte = this.contexteClasse();
+
+    const classeId = contexte?.classId ?? this.classeId;
+
+    if (!classeId) {
+      this.toastService.error('Impossible de déterminer la classe concernée.');
+      return;
+    }
+
+    if (this.eleves().length === 0) {
+      this.toastService.error('Aucun élève à enregistrer.');
+      return;
+    }
+
+    const absenceSansMotif = this.eleves().find(
+      eleve => eleve.attendanceStatus === 'ABSENCE'
+        && !eleve.motif?.trim()
+    );
+
+    if (absenceSansMotif) {
+      this.toastService.error(
+        `Veuillez renseigner le motif d'absence de ${absenceSansMotif.prenom} ${absenceSansMotif.nom}.`
+      );
+      return;
+    }
+
+    const retardSansHeureArrivee = this.eleves().find(
+      eleve => eleve.attendanceStatus === 'RETARD'
+        && !eleve.arrivalTime
+    );
+
+    if (retardSansHeureArrivee) {
+      this.toastService.error(
+        `Veuillez renseigner l'heure d'arrivée de ${retardSansHeureArrivee.prenom} ${retardSansHeureArrivee.nom}.`
+      );
+      return;
+    }
+
+    const retardSansMinutes = this.eleves().find(
+      eleve => eleve.attendanceStatus === 'RETARD'
+        && (
+          eleve.lateMinutes === undefined
+          || eleve.lateMinutes === null
+          || eleve.lateMinutes <= 0
+        )
+    );
+
+    if (retardSansMinutes) {
+      this.toastService.error(
+        `L'heure d'arrivée de ${retardSansMinutes.prenom} ${retardSansMinutes.nom} ne génère aucun retard.`
+      );
+      return;
+    }
+
+    const request: FaireAppelRequest = {
+      courseId: Number(courseId),
+      classeId: Number(classeId),
+
+      presences: this.eleves().map(eleve => {
+
+        const presence: AttendanceRecordRequest = {
+          eleveId: Number(eleve.id),
+          status: eleve.attendanceStatus
+        };
+
+        if (eleve.attendanceStatus === 'ABSENCE') {
+          presence.justified = eleve.justified ?? false;
+          presence.justificationReason = eleve.motif?.trim() || undefined;
+        }
+
+        if (eleve.attendanceStatus === 'RETARD') {
+          presence.arrivalTime = eleve.arrivalTime;
+          presence.lateMinutes = eleve.lateMinutes;
+
+          if (eleve.motif?.trim()) {
+            presence.justificationReason = eleve.motif.trim();
+          }
+        }
+
+        return presence;
+      })
+    };
+
+    console.log('Payload Faire appel :', JSON.stringify(request, null, 2));
+
+    this.isSavingAppel.set(true);
+
+    this.dossierResource.faireAppel('attendancerecord', request)
+      .subscribe({
+
+        next: (response: any) => {
+
+          const attendances: AttendanceRecordResponse[] =
+            Array.isArray(response?.data) ? response.data : [];
+
+          this.attendancesDuJour.set(attendances);
+
+          if (attendances.length > 0) {
+            this.appliquerAttendancesDuJour(attendances);
+          }
+
+          this.isSavingAppel.set(false);
+
+          this.toastService.success("L'appel a été enregistré avec succès.");
+
+          this.activeAppelView.set('faire-appel');
+
+          this.chargerAppelDuJour();
+        },
+
+        error: (error: any) => {
+
+          this.isSavingAppel.set(false);
+
+          console.error(
+            "Erreur lors de l'enregistrement de l'appel",
+            error
+          );
+
+          this.toastService.error(
+            error?.error?.message
+            ?? "Une erreur est survenue lors de l'enregistrement de l'appel."
+          );
+        }
+      });
   }
 
   creerExercice(): void {

@@ -3,11 +3,10 @@ import { firstValueFrom } from 'rxjs';
 import { GenericTableDossierComponent } from '../../../../../../core/generic/generic-table-dossier/generic-table-dossier.component';
 import { IFilterConfig } from '../../../../../../core/models/filtreconfiguration/FiltreConfiguration';
 import { CommonService } from '../../../../../../core/services/common.service';
-import { LocalStorageService } from '../../../../../../core/services/local-storage.service';
 import { ReferentielResourceService } from '../../../../referentiel/service/referentiel-resource.service';
-import { ReferentielService } from '../../../../referentiel/service/referentiel.service';
 import { DossierResourceService } from '../../../service/dossier-resource.service';
 import { RechercheAbsence } from '../../../../../../core/models/dossiereleve/absence/rechercher-absence';
+import { PeriodeScolaireList } from '../../../../../../core/models/referentiels/periode-scolaire-list-response';
 
 @Component({
   selector: 'app-liste-absence',
@@ -24,10 +23,6 @@ export class ListeAbsenceComponent implements OnInit {
   columns: any = [];
   attendRecordData: any = [];
   isEdit: boolean = true;
-
-  userId?: number;
-  eleveId?: number;
-  classeId?: number;
   deleteEndpoint = "attendRecord";
 
   currentPage = 0;
@@ -36,8 +31,7 @@ export class ListeAbsenceComponent implements OnInit {
   tableSizes = [10, 20, 50, 100];
 
   anneesScolairesList: any[] = [];
-  semestreList: any[] = [];
-  sessionSemestreList: any[] = [];
+  periodesScolairesList: PeriodeScolaireList[] = [];
   classeList: any[] = [];
   moisList: any[] = [];
   anneeList: any[] = [];
@@ -69,15 +63,15 @@ export class ListeAbsenceComponent implements OnInit {
 
   private async chargerLesDonneesFiltre(): Promise<void> {
     try {
-      const [sessionSemestres, classes, anneesScolaires, mois, annees] = await Promise.all([
-        firstValueFrom(this.referentielResourceService.getResourceList('sessionsemestre')),
+      const [periodesScolaires, classes, anneesScolaires, mois, annees] = await Promise.all([
+        firstValueFrom(this.referentielResourceService.getResourceList('periodes-scolaires')),
         firstValueFrom(this.referentielResourceService.getResourceList('classe')),
         firstValueFrom(this.referentielResourceService.getResourceList('anneescolaire')),
         firstValueFrom(this.commonService.getAllMois()),
         firstValueFrom(this.commonService.getAllAnnees())
       ]);
 
-      this.sessionSemestreList = sessionSemestres || [];
+      this.periodesScolairesList = periodesScolaires as PeriodeScolaireList[] || [];
       this.classeList = classes || [];
       this.anneesScolairesList = anneesScolaires || [];
       this.moisList = mois || [];
@@ -110,7 +104,7 @@ export class ListeAbsenceComponent implements OnInit {
 
         this.columns = [
           { key: 'nomCompletEleve', header: 'Elève' },
-          { key: 'sessionSemestre', header: 'Semestre' },
+          { key: 'periodeScolaire', header: 'Période scolaire' },
           { key: 'anneeScolare', header: 'Année scolaire' },
           { key: 'attendanceStatus', header: 'Type absence' },
           {
@@ -144,12 +138,12 @@ export class ListeAbsenceComponent implements OnInit {
         placeholder: 'Rechercher un élève...'
       },
       {
-        key: 'sessionSemestre',
-        label: 'Semestre',
+        key: 'periodeScolaireUuid',
+        label: 'Période scolaire',
         type: 'select',
-        options: this.sessionSemestreList.map(s => ({
-          value: s.id,
-          label: s.semestre
+        options: this.periodesScolairesList.map(s => ({
+          value: s.uuid,
+          label: s.decoupageLibelle
         })),
       },
       {
@@ -203,14 +197,14 @@ export class ListeAbsenceComponent implements OnInit {
 
     const filtre: RechercheAbsence = {};
 
-    const { nomPrenom, sessionSemestre, status, mois, anneeScolaire } = this.activeFilters;
+    const { nomPrenom, periodeScolaireUuid, status, mois, anneeScolaire } = this.activeFilters;
 
     if (nomPrenom?.trim()) {
       filtre.nomPrenom = nomPrenom.trim();
     }
 
-    if (sessionSemestre) {
-      filtre.sessionSemestre = sessionSemestre;
+    if (periodeScolaireUuid) {
+      filtre.periodeScolaireUuid = periodeScolaireUuid;
     }
 
     if (status?.trim()) {
@@ -220,8 +214,6 @@ export class ListeAbsenceComponent implements OnInit {
     if (mois) {
       filtre.mois = mois;
     }
-
-
 
     if (anneeScolaire) {
       filtre.anneeScolaire = anneeScolaire;

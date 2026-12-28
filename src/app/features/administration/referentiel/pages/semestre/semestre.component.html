@@ -8,11 +8,8 @@
   [currentPage]="currentPage"
   [pageSize]="pageSize"
   [isLoading]="isLoading"
-  [isEditIcon]="isEdit"
-  [isLockableIcon]="isLockable"
+  [isNoAjout]="true"
   (pageChange)="changePage($event)"
-  addButtonLink="/admin/referentiel/semestre/create"
-  modifierButtonLink="/admin/referentiel/semestre/edit"
   [deleteEndPoint]="deleteEndpoint"
   [showSearch]="false"
   [filtered]="tableFilters"
@@ -20,5 +17,7 @@
   [showFilters]="true"
   (resetFilters)="resetFilters()"
   (sizeChange)="changeSize($event)"
+  addButtonLink="/admin/referentiel/semestre/create"
+  modifierButtonLink="/admin/referentiel/semestre/edit"
 >
 </app-generic-table-referentiel>

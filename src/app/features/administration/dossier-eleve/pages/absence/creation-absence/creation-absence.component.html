@@ -3,9 +3,13 @@
     <div class="page-header">
       <div class="row align-items-center">
         <div class="col-sm-12">
-          <h3 class="page-title">{{ title }}</h3>
+          <h3 class="page-title">
+            {{ title }}
+          </h3>
+
           <p class="text-muted mt-1 mb-0">
-            <i class="fas fa-calendar-times me-1"></i> Gestion des absences des élèves
+            <i class="fas fa-calendar-times me-1"></i>
+            Gestion des absences des élèves
           </p>
         </div>
       </div>
@@ -33,6 +37,7 @@
         </button>
       </div>
     </div>
+
     <div class="row">
       <div class="col-12">
         <div class="card">
@@ -40,57 +45,72 @@
             <div class="step-indicator-wrapper">
               <div class="step-indicator">
                 <div class="step active">
-                  <span class="step-number">1</span>
-                  <span class="step-label">Information</span>
+                  <span class="step-number"> 1 </span>
+
+                  <span class="step-label"> Information </span>
                 </div>
 
                 <div class="step-line"></div>
 
                 <div class="step">
-                  <span class="step-number">2</span>
-                  <span class="step-label">Confirmation</span>
+                  <span class="step-number"> 2 </span>
+
+                  <span class="step-label"> Confirmation </span>
                 </div>
               </div>
             </div>
 
             <form [formGroup]="attendanceRecordFormGroup" (ngSubmit)="ajouterEditAbsence()">
-              <input type="hidden" formControlName="id" />
-
               <div class="two-columns-layout">
+
                 <div class="info-column">
                   <div class="info-section">
                     <h4 class="section-title">
-                      <i class="fas fa-info-circle me-2"></i>Informations
+                      <i class="fas fa-info-circle me-2"></i>
+
+                      Informations
                     </h4>
 
                     <div class="form-group">
                       <label class="form-label">
-                        Classe <span class="text-danger">*</span>
+                        Classe
+
+                        <span class="text-danger"> * </span>
+
                         <i class="fas fa-chalkboard-user ms-1 text-muted"></i>
                       </label>
+
                       <select
                         class="form-select"
                         formControlName="classId"
-                        required
                         (change)="onClasseSelected()"
                       >
-                        <option value="" disabled selected>— Sélectionnez une classe —</option>
+                        <option [ngValue]="null" disabled>— Sélectionnez une classe —</option>
+
                         @for (item of classeList; track item.id) {
-                          <option [ngValue]="item.id">{{ item.libelle }}</option>
+                          <option [ngValue]="item.id">
+                            {{ item.libelle }}
+                          </option>
                         }
                       </select>
                     </div>
-
                     <div class="form-group">
                       <label class="form-label">
-                        Élève <span class="text-danger">*</span>
+                        Élève
+
+                        <span class="text-danger"> * </span>
+
                         <i class="fas fa-user-graduate ms-1 text-muted"></i>
                       </label>
-                      <select class="form-select" formControlName="eleveId" required>
-                        <option value="" disabled selected>— Sélectionnez un élève —</option>
+
+                      <select class="form-select" formControlName="eleveId">
+                        <option [ngValue]="null" disabled>— Sélectionnez un élève —</option>
+
                         @for (item of eleveList; track item.id) {
                           <option [ngValue]="item.eleve">
-                            {{ item.prenomEleve }} - {{ item.nomEleve }}
+                            {{ item.prenomEleve }}
+                            -
+                            {{ item.nomEleve }}
                           </option>
                         }
                       </select>
@@ -98,11 +118,58 @@
 
                     <div class="form-group">
                       <label class="form-label">
-                        type absence <span class="text-danger">*</span>
+                        Période scolaire
+
+                        <span class="text-danger"> * </span>
+
+                        <i class="fas fa-calendar-days ms-1 text-muted"></i>
+                      </label>
+
+                      <select class="form-select" formControlName="periodeScolaireUuid">
+                        <option [ngValue]="null" disabled>
+                          — Sélectionnez une période scolaire —
+                        </option>
+
+                        @for (item of periodScolaireList; track item.uuid) {
+                          <option [ngValue]="item.uuid">
+                            {{ item.decoupageLibelle }}
+                          </option>
+                        }
+                      </select>
+
+                      @if (
+                        attendanceRecordFormGroup.get('classId')?.value &&
+                        periodScolaireList.length === 0
+                      ) {
+                        <div class="text-warning small mt-1">
+                          <i class="fas fa-info-circle me-1"></i>
+
+                          Aucune période scolaire n'est disponible pour le cycle de cette classe.
+                        </div>
+                      }
+
+                      @if (
+                        attendanceRecordFormGroup.get('periodeScolaireUuid')?.invalid &&
+                        attendanceRecordFormGroup.get('periodeScolaireUuid')?.touched
+                      ) {
+                        <div class="text-danger small mt-1">
+                          La période scolaire est obligatoire.
+                        </div>
+                      }
+                    </div>
+
+                    <div class="form-group">
+                      <label class="form-label">
+                        Type d'absence
+
+                        <span class="text-danger"> * </span>
+
                         <i class="fas fa-check-circle ms-1 text-muted"></i>
                       </label>
-                      <select class="form-select" formControlName="attendanceStatus" required>
-                        <option value="" disabled selected>— Sélectionnez —</option>
+
+                      <select class="form-select" formControlName="attendanceStatus">
+                        <option [ngValue]="null" disabled>— Sélectionnez —</option>
+
                         @for (item of attendanceStatusList; track item) {
                           <option [value]="item">
                             {{ item }}
@@ -111,150 +178,117 @@
                       </select>
                     </div>
 
-                    <div class="retard-fields">
-                      <!-- Cours -->
-                      <div class="form-group retard-course">
-                        <label class="form-label">
-                          Cours <span class="text-danger">*</span>
-                          <i class="fas fa-book ms-1 text-muted"></i>
-                        </label>
+                    @if (attendanceRecordFormGroup.get('attendanceStatus')?.value === 'RETARD') {
+                      <div class="retard-fields">
 
-                        <select class="form-select" formControlName="courseId" required>
-                          <option value="" disabled selected>— Sélectionnez un cours —</option>
+                        <div class="form-group retard-course">
+                          <label class="form-label">
+                            Cours
 
-                          @for (item of coursList; track item.id) {
-                            <option [ngValue]="item.id">
-                              {{ item.libelle }}
-                            </option>
+                            <span class="text-danger"> * </span>
+
+                            <i class="fas fa-book ms-1 text-muted"></i>
+                          </label>
+
+                          <select class="form-select" formControlName="courseId">
+                            <option [ngValue]="null" disabled>— Sélectionnez un cours —</option>
+
+                            @for (item of coursList; track item.id) {
+                              <option [ngValue]="item.id">
+                                {{ item.libelle }}
+                              </option>
+                            }
+                          </select>
+
+                          @if (
+                            attendanceRecordFormGroup.get('courseId')?.invalid &&
+                            attendanceRecordFormGroup.get('courseId')?.touched
+                          ) {
+                            <div class="text-danger small">
+                              Le cours est obligatoire pour un retard.
+                            </div>
                           }
-                        </select>
+                        </div>
 
-                        @if (
-                          attendanceRecordFormGroup.get('courseId')?.invalid &&
-                          attendanceRecordFormGroup.get('courseId')?.touched
-                        ) {
-                          <div class="text-danger small">
-                            Le cours est obligatoire pour un retard
+                        <div class="retard-times">
+   
+                          <div class="form-group">
+                            <label class="form-label">
+                              Heure prévue
+
+                              <span class="text-danger"> * </span>
+
+                              <i class="fas fa-clock ms-1 text-muted"></i>
+                            </label>
+
+                            <input
+                              type="time"
+                              class="form-control"
+                              formControlName="expectedTime"
+                              (change)="calculateLateMinutes()"
+                            />
+
+                            <small class="text-muted"> Début du cours </small>
                           </div>
-                        }
-                      </div>
 
-                      <!-- Bloc des horaires -->
-                      <div class="retard-times">
-                        <!-- Heure prévue -->
-                        <div class="form-group">
-                          <label class="form-label">
-                            Heure prévue
-                            <span class="text-danger">*</span>
-                            <i class="fas fa-clock ms-1 text-muted"></i>
-                          </label>
+                          <div class="form-group">
+                            <label class="form-label">
+                              Heure d'arrivée réelle
 
-                          <input
-                            type="time"
-                            class="form-control"
-                            formControlName="expectedTime"
-                            (change)="calculateLateMinutes()"
-                          />
+                              <span class="text-danger"> * </span>
 
-                          <small class="text-muted"> Début du cours </small>
-                        </div>
+                              <i class="fas fa-clock ms-1 text-muted"></i>
+                            </label>
 
-                        <!-- Heure d'arrivée -->
-                        <div class="form-group">
-                          <label class="form-label">
-                            Heure d'arrivée réelle
-                            <span class="text-danger">*</span>
-                            <i class="fas fa-clock ms-1 text-muted"></i>
-                          </label>
+                            <input
+                              type="time"
+                              class="form-control"
+                              formControlName="arrivalTime"
+                              (change)="calculateLateMinutes()"
+                            />
+                          </div>
 
-                          <input
-                            type="time"
-                            class="form-control"
-                            formControlName="arrivalTime"
-                            (change)="calculateLateMinutes()"
-                          />
-                        </div>
+                          <div class="form-group">
+                            <label class="form-label">
+                              Minutes de retard
 
-                        <!-- Minutes de retard -->
-                        <div class="form-group">
-                          <label class="form-label">
-                            Minutes de retard
-                            <i class="fas fa-hourglass-half ms-1 text-muted"></i>
-                          </label>
+                              <i class="fas fa-hourglass-half ms-1 text-muted"></i>
+                            </label>
 
-                          <input
-                            type="number"
-                            class="form-control"
-                            formControlName="lateMinutes"
-                            readonly
-                            [class.is-invalid]="lateMinutes > 0 && !isRetardJustifie()"
-                          />
+                            <input
+                              type="number"
+                              class="form-control"
+                              formControlName="lateMinutes"
+                              readonly
+                              [class.is-invalid]="lateMinutes > 0 && !isRetardJustifie()"
+                            />
 
-                          <small class="text-muted"> Calculé automatiquement </small>
+                            <small class="text-muted"> Calculé automatiquement </small>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                    <div class="form-group">
-                      <label class="form-label">
-                        Motif <span class="text-danger">*</span>
-                        <i class="fas fa-pen ms-1 text-muted"></i>
-                      </label>
-                      <textarea
-                        class="form-control"
-                        formControlName="justificationReason"
-                        rows="4"
-                        placeholder="Décrivez le motif de l'absence..."
-                      ></textarea>
-                    </div>
+                    }
                   </div>
                 </div>
 
                 <div class="confirmation-column">
                   <div class="info-section">
                     <h4 class="section-title">
-                      <i class="fas fa-check-circle me-2"></i>Confirmation
+                      <i class="fas fa-check-circle me-2"></i>
+
+                      Confirmation
                     </h4>
 
                     <div class="form-group">
                       <label class="form-label">
-                        Année scolaire <span class="text-danger">*</span>
-                        <i class="fas fa-calendar-alt ms-1 text-muted"></i>
-                      </label>
-                      <select class="form-select" formControlName="anneeScolaireId" required>
-                        <option value="" disabled selected>— Sélectionnez une année —</option>
-                        @for (item of anneeScolaireList; track item.id) {
-                          <option [value]="item.id">{{ item.libelle }}</option>
-                        }
-                      </select>
-                    </div>
+                        État absence
 
-                    <div class="form-group">
-                      <label class="form-label">
-                        Semestre <span class="text-danger">*</span>
-                        <i class="fas fa-book-open ms-1 text-muted"></i>
-                      </label>
-                      <select class="form-select" formControlName="sessionSemestre" required>
-                        <option value="" disabled selected>— Sélectionnez un semestre —</option>
-                        @for (item of sessionSemestreList; track item.id) {
-                          <option [value]="item.id">
-                            {{ item.semestre }} - {{ item.anneeScolaire }}
-                          </option>
-                        }
-                      </select>
-                      @if (
-                        attendanceRecordFormGroup!.get('sessionSemestre')?.invalid &&
-                        attendanceRecordFormGroup!.get('sessionSemestre')?.touched
-                      ) {
-                        <div class="invalid-feedback">Le semestre est requis</div>
-                      }
-                    </div>
+                        <span class="text-danger"> * </span>
 
-                    <div class="form-group">
-                      <label class="form-label">
-                        État absence <span class="text-danger">*</span>
                         <i class="fas fa-check-circle ms-1 text-muted"></i>
                       </label>
-                      <select class="form-select" formControlName="justified" required>
+
+                      <select class="form-select" formControlName="justified">
                         <option [ngValue]="null" disabled>— Sélectionnez —</option>
 
                         <option [ngValue]="true">Justifiée</option>
@@ -263,20 +297,57 @@
                       </select>
                     </div>
 
+                    <!-- DATE -->
+
                     <div class="form-group">
                       <label class="form-label">
-                        Date absence <span class="text-danger">*</span>
+                        Date absence
+
+                        <span class="text-danger"> * </span>
+
                         <i class="fas fa-calendar-day ms-1 text-muted"></i>
                       </label>
-                      <input
-                        type="date"
+
+                      <input type="date" class="form-control" formControlName="attendanceDate" />
+
+                      @if (
+                        attendanceRecordFormGroup.get('attendanceDate')?.invalid &&
+                        attendanceRecordFormGroup.get('attendanceDate')?.touched
+                      ) {
+                        <div class="text-danger small mt-1">
+                          La date de l'absence est obligatoire.
+                        </div>
+                      }
+                    </div>
+
+                    <div class="form-group">
+                      <label class="form-label">
+                        Motif
+
+                        <span class="text-danger"> * </span>
+
+                        <i class="fas fa-pen ms-1 text-muted"></i>
+                      </label>
+
+                      <textarea
                         class="form-control"
-                        formControlName="attendanceDate"
-                        required
-                      />
+                        formControlName="justificationReason"
+                        rows="4"
+                        placeholder="Décrivez le motif de l'absence..."
+                      ></textarea>
+
+                      @if (
+                        attendanceRecordFormGroup.get('justificationReason')?.invalid &&
+                        attendanceRecordFormGroup.get('justificationReason')?.touched
+                      ) {
+                        <div class="text-danger small mt-1">
+                          Le motif de justification est obligatoire.
+                        </div>
+                      }
                     </div>
 
                     <div class="form-group placeholder-field"></div>
+
                     <div class="form-group placeholder-field"></div>
                   </div>
                 </div>
@@ -284,14 +355,18 @@
 
               <div class="form-actions">
                 <button type="button" class="btn btn-secondary" (click)="goBack()">
-                  <i class="fas fa-times me-2"></i>Annuler
+                  <i class="fas fa-times me-2"></i>
+
+                  Annuler
                 </button>
+
                 <button
                   type="submit"
                   class="btn btn-primary"
-                  [disabled]="!attendanceRecordFormGroup.valid"
+                  [disabled]="attendanceRecordFormGroup.invalid"
                 >
                   <i class="fas fa-save me-2"></i>
+
                   @if (!attendanceRecordId) {
                     Enregistrer l'absence
                   } @else {
@@ -300,12 +375,15 @@
                 </button>
               </div>
 
+              <!-- AIDE -->
+
               <div class="alert-help mt-4" role="alert">
                 <i class="fas fa-info-circle me-2"></i>
-                <span
-                  >Les absences permettent de suivre l'assiduité des élèves tout au long de l'année
-                  scolaire.</span
-                >
+
+                <span>
+                  Les absences permettent de suivre l'assiduité des élèves tout au long de l'année
+                  scolaire.
+                </span>
               </div>
             </form>
           </div>

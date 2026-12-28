@@ -4,22 +4,10 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import {
-  CoursEnseigne,
-  DerniereNoteDTO,
-  DernierePresenceDTO,
-  DernierPaiementDTO,
-  DetailsEleveResponse,
-  DossierDocumentsEleveResponse,
-  FactureEleve,
-  InscriptionEleve,
-  ListeResultatEleve,
-  MatiereEnseignee,
-  ParcoursScolaireEleve,
-  ParentEleveDTO,
-  PresenceEleve,
-  RechercheFactureEleve,
-  RecherchePresenceEleve,
-  RechercheResultatEleve
+  CoursEnseigne, DerniereNoteDTO, DernierePresenceDTO, DernierPaiementDTO,
+  DetailsEleveResponse, DossierDocumentsEleveResponse, FactureEleve, InscriptionEleve,
+  ListeResultatEleve, MatiereEnseignee, ParcoursScolaireEleve,
+  ParentEleveDTO, PresenceEleve, RechercheFactureEleve, RecherchePresenceEleve, RechercheResultatEleve
 } from '../../../../../../core/models/dossiereleve/dossier-eleve';
 
 import { AnneeScolaireEncoursResponse } from '../../../../../../core/models/referentiels/annee-scolaire-encours-response';
@@ -42,7 +30,8 @@ import { DossierResourceService } from '../../../service/dossier-resource.servic
 
 declare const pdfMake: any;
 
-type DossierTab = | 'overview' | 'parcours' | 'resultats' | 'presence' | 'paiements' | 'documents' | 'plus';
+//type DossierTab = | 'overview' | 'parcours' | 'resultats' | 'presence' | 'paiements' | 'documents' | 'plus';
+type DossierTab = | 'overview' | 'parcours' | 'resultats' | 'bulletins' | 'presence' | 'paiements' | 'documents' | 'plus';
 
 @Component({
   selector: 'app-details-eleve',
@@ -207,6 +196,14 @@ export class DetailsEleveComponent implements OnInit, OnDestroy {
   documentPreviewUrl: SafeResourceUrl | null = null;
 
   private documentObjectUrl: string | null = null;
+
+  bulletinsEleve: any[] = [];
+
+  loadingBulletins = false;
+
+  generationBulletinEnCours = false;
+
+  periodeScolaireBulletinSelectionnee?: any;
 
 
   private readonly dossierEleveService = inject(DossierEleveService);
@@ -598,6 +595,10 @@ export class DetailsEleveComponent implements OnInit, OnDestroy {
         this.loadResultats(0);
         break;
 
+      case 'bulletins':
+        this.loadBulletinsEleve();
+        break;
+
       case 'presence':
         this.loadPresences(0);
         break;
@@ -638,6 +639,10 @@ export class DetailsEleveComponent implements OnInit, OnDestroy {
 
       case 'resultats':
         this.loadResultats(0);
+        break;
+
+      case 'bulletins':
+        this.loadBulletinsEleve();
         break;
 
       case 'presence':
@@ -723,6 +728,125 @@ export class DetailsEleveComponent implements OnInit, OnDestroy {
           this.resultatsTotalPages = 0;
 
           this.loadingResultats = false;
+        }
+      });
+  }
+
+  onPeriodeScolaireBulletinChange(periode: any): void {
+    this.periodeScolaireBulletinSelectionnee = periode;
+  }
+
+  loadBulletinsEleve(): void {
+    if (!this.eleveUuid) {
+      this.bulletinsEleve = [];
+      return;
+    }
+
+    const anneeScolaireUuid = this.anneeScolaireSelectionnee?.anneeScolaireUuid;
+
+    if (!anneeScolaireUuid) {
+      this.bulletinsEleve = [];
+      return;
+    }
+
+    const cycleId = this.eleveDetails?.cycleId;
+
+    if (!cycleId) {
+      this.bulletinsEleve = [];
+      return;
+    }
+
+    this.loadingBulletins = true;
+
+    this.referentielService
+      .getResourceListByElement(
+        'periodes-scolaires-par-cylce',
+        cycleId
+      )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response: any[]) => {
+          this.bulletinsEleve = response ?? [];
+          this.loadingBulletins = false;
+        },
+
+        error: (error) => {
+          console.error(
+            'Erreur chargement des périodes scolaires pour les bulletins :',
+            error
+          );
+
+          this.bulletinsEleve = [];
+          this.loadingBulletins = false;
+        }
+      });
+  }
+
+  peutGenererBulletin(): boolean {
+    return !!(
+      this.eleveUuid &&
+      this.periodeScolaireBulletinSelectionnee?.periodeScolaireUuid &&
+      !this.generationBulletinEnCours
+    );
+  }
+
+  genererBulletinEleve(periodeScolaireUuid: string): void {
+    if (!this.eleveUuid) {
+      this.toastService.warning(
+        'Identifiant de l’élève manquant.'
+      );
+      return;
+    }
+
+    if (!periodeScolaireUuid) {
+      this.toastService.warning(
+        'Période scolaire manquante.'
+      );
+      return;
+    }
+
+    if (this.generationBulletinEnCours) {
+      return;
+    }
+
+    this.generationBulletinEnCours = true;
+
+    this.dossierResource
+      .genererBulletinPourEleve(
+        this.eleveUuid,
+        periodeScolaireUuid
+      )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response: any) => {
+          this.generationBulletinEnCours = false;
+
+          if (!response?.success) {
+            this.toastService.error(
+              response?.message ||
+              'Impossible de générer le bulletin.'
+            );
+            return;
+          }
+
+          this.toastService.success(
+            'Le bulletin de l’élève a été généré avec succès.'
+          );
+          this.loadBulletinsEleve();
+        },
+
+        error: (error) => {
+          this.generationBulletinEnCours = false;
+
+          console.error(
+            'Erreur lors de la génération du bulletin :',
+            error
+          );
+
+          this.toastService.error(
+            error?.error?.message ||
+            'Une erreur est survenue lors de la génération du bulletin.'
+          );
         }
       });
   }

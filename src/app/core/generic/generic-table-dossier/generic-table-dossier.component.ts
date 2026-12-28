@@ -169,6 +169,8 @@ export class GenericTableDossierComponent implements OnInit {
   @Output() selectionChange = new EventEmitter<any[]>();
   selectedRows: any[] = [];
 
+  @Output() bulletinClick = new EventEmitter<any>()
+
   private readonly router = inject(Router);
   private readonly sharedResourceService = inject(SharedResourceService);
   private readonly cmptabiliteResourceService = inject(ComptabiliteResourceService);
@@ -2534,9 +2536,10 @@ export class GenericTableDossierComponent implements OnInit {
 
 
   generatePdfDuBulletin(row: any) {
-    if (row.id) {
-      this.getDetailsBulletinEleve(row.id);
-    }
+    this.bulletinClick.emit(row);
+    /*   if (row.id) {
+        this.getDetailsBulletinEleve(row.id);
+      } */
   }
 
   getDetailsBulletinEleve(bulletinId: number) {

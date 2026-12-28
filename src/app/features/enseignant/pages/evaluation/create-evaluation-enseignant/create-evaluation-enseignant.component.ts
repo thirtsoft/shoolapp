@@ -11,6 +11,7 @@ import { SessionSemestre } from '../../../../../core/models/referentiels/session
 import { DossierResourceService } from '../../../../administration/dossier-eleve/service/dossier-resource.service';
 import { ReferentielResourceService } from '../../../../administration/referentiel/service/referentiel-resource.service';
 import { EnseignementContextService } from '../../../service/enseignement-contexte.service';
+import { PeriodeScolaireList } from '../../../../../core/models/referentiels/periode-scolaire-list-response';
 
 @Component({
   selector: 'app-create-evaluation-enseignant',
@@ -37,7 +38,7 @@ export class CreateEvaluationEnseignantComponent implements OnInit {
 
   modeEvaluations: string[] = ['NORMAL', 'RATTRAPAGE'];
 
-  sessionSemestreList: SessionSemestre[] = [];
+  periodScolaireList: PeriodeScolaireList[] = [];
 
   title = 'Ajouter une évaluation';
 
@@ -98,21 +99,21 @@ export class CreateEvaluationEnseignantComponent implements OnInit {
 
   private chargerLesDonnees(): void {
     this.referentielService
-      .getResourceList('sessionsemestre')
+      .getResourceList('periode-scolaire')
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (data: any) => {
-          this.sessionSemestreList = data;
+          this.periodScolaireList = data;
         },
         error: (error) => {
           console.error(
-            'Erreur lors du chargement des sessions/semestres :',
+            'Erreur lors du chargement des périodes scolaires :',
             error
           );
 
           this.toastService.error(
             'Erreur',
-            'Impossible de charger les sessions/semestres.'
+            'Impossible de charger les périodes scolaires.'
           );
         }
 
@@ -123,7 +124,7 @@ export class CreateEvaluationEnseignantComponent implements OnInit {
     this.evaluationFormGroup = this.formBuilder.group({
       titre: ['', Validators.required],
       description: [''],
-      sessionSemestre: ['', Validators.required],
+      periodeScolaireUuid: ['', Validators.required],
       dateEvaluation: ['', Validators.required],
       evaluationType: ['', Validators.required],
       evaluationMode: ['', Validators.required],
@@ -163,7 +164,7 @@ export class CreateEvaluationEnseignantComponent implements OnInit {
       titre: evaluation.titre ?? '',
       description: evaluation.description ?? '',
       enseignementId: evaluation.enseignementId ?? '',
-      sessionSemestre: evaluation.sessionSemestre ?? '',
+      periodeScolaireUuid: evaluation.periodeScolaireUuid ?? '',
       dateEvaluation: evaluation.dateEvaluation ?? '',
       evaluationType: evaluation.evaluationType ?? '',
       evaluationMode: evaluation.evaluationMode ?? '',
@@ -224,7 +225,7 @@ export class CreateEvaluationEnseignantComponent implements OnInit {
       titre: this.evaluationFormGroup.get('titre')?.value,
       description: this.evaluationFormGroup.get('description')?.value,
       enseignementId: this.enseignementActif,
-      sessionSemestre: this.evaluationFormGroup.get('sessionSemestre')?.value,
+      periodeScolaireUuid: this.evaluationFormGroup.get('periodeScolaireUuid')?.value,
       dateEvaluation: this.evaluationFormGroup.get('dateEvaluation')?.value,
       evaluationType: this.evaluationFormGroup.get('evaluationType')?.value,
       evaluationMode: this.evaluationFormGroup.get('evaluationMode')?.value,
@@ -234,46 +235,39 @@ export class CreateEvaluationEnseignantComponent implements OnInit {
 
     console.log('send payload', payload);
 
-    this.dossierResource.createUneEvaluationRessource('evaluation', payload)
+    this.dossierResource.ajouterUneRessource('evaluation', payload)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
 
-        next: (data: any) => {
+        next: (response) => {
 
           this.disableAddButton = false;
 
-          if (data?.statut === 'OK') {
+          if (response.success) {
 
             this.toastService.success(
-              'Succès',
-              'L’évaluation a été enregistrée avec succès.'
+              'Succès', response.message
+            ?? 'L\'évaluation a été enregistrée avec succès.'
             );
 
             this.goBack();
-
-          } else {
-
-            this.toastService.error(
-              'Erreur',
-              data?.message ??
-              'Erreur lors de la création de l’évaluation.'
-            );
           }
         },
 
         error: (error) => {
 
+          this.disableAddButton = false;
+
           console.error(
-            'Erreur création évaluation :',
+            'Erreur lors de la création de l\'évaluation :',
             error
           );
 
-          this.disableAddButton = false;
+          const response = error?.error;
 
           this.toastService.error(
-            'Erreur',
-            error?.error?.message ??
-            'Erreur lors de la création de l’évaluation.'
+            'Erreur', response?.message
+          ?? 'Une erreur est survenue lors de la création de l\'évaluation.'
           );
         }
 
@@ -291,45 +285,46 @@ export class CreateEvaluationEnseignantComponent implements OnInit {
       titre: this.evaluationFormGroup.get('titre')?.value,
       description: this.evaluationFormGroup.get('description')?.value,
       dateEvaluation: this.evaluationFormGroup.get('dateEvaluation')?.value,
-      sessionSemestre: this.evaluationFormGroup.get('sessionSemestre')?.value,
+      periodeScolaireUuid: this.evaluationFormGroup.get('periodeScolaireUuid')?.value,
       evaluationType: this.evaluationFormGroup.get('evaluationType')?.value,
       evaluationMode: this.evaluationFormGroup.get('evaluationMode')?.value,
       heureDebut: this.evaluationFormGroup.get('heureDebut')?.value,
       heureFin: this.evaluationFormGroup.get('heureFin')?.value
     };
 
-    this.dossierResource.updateUneReource(`evaluation`, this.evaluationId, payload)
+    this.dossierResource.editerUneRessource(`evaluation`, this.evaluationId, payload)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
 
-        next: (data: any) => {
+        next: (response) => {
 
           this.disableAddButton = false;
 
-          if (data?.statut === 'OK') {
+          if (response.success) {
 
-            this.toastService.success('Succès', 'L’évaluation a été modifiée avec succès.');
+            this.toastService.success(
+              'Succès', response.message
+            ?? 'L\'évaluation a été modifiée avec succès.'
+            );
 
             this.goBack();
-
-          } else {
-
-            this.toastService.error(
-              'Erreur',
-              data?.message ?? 'Erreur lors de la modification de l’évaluation.'
-            );
           }
         },
 
         error: (error) => {
 
-          console.error('Erreur modification évaluation :', error);
+          console.error(
+            'Erreur lors de la modification de l\'évaluation :',
+            error
+          );
 
           this.disableAddButton = false;
 
+          const response = error?.error;
+
           this.toastService.error(
-            'Erreur',
-            error?.error?.message ?? 'Erreur lors de la modification de l’évaluation.'
+            'Erreur', response?.message
+          ?? 'Une erreur est survenue lors de la modification de l\'évaluation.'
           );
         }
 

@@ -5,7 +5,7 @@ export interface AttendanceRecord {
 
   anneeScolaireId?: number;
 
-  sessionSemestre?: number;
+  periodeScolaireUuid?: string;
 
   courseId?: number;
 
@@ -32,8 +32,6 @@ export interface AttendanceRecord {
   lateMinutes?: number;
 
   actif?: number;
-
-  ecole?: number;
 
   classeId?: number;
 

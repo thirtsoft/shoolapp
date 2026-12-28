@@ -3,6 +3,11 @@ export interface Cycle {
 
   libelle?: string;
 
-  ecole?: number;
+}
 
+export interface CycleResponse {
+  uuid?: string;
+  code?: string;
+  libelle?: string;
+  actif?: number;
 }

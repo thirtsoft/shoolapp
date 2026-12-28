@@ -6,16 +6,15 @@ import { GenericTableDossierComponent } from '../../../../../../core/generic/gen
 
 import { RechercheEvaluation } from '../../../../../../core/models/dossiereleve/evaluation/rechercher-evaluation';
 import { ListeClasse } from '../../../../../../core/models/referentiels/classe';
-import { SessionSemestre } from '../../../../../../core/models/referentiels/session-semestre';
 
 import { CommonService } from '../../../../../../core/services/common.service';
 
 import { PlanificationResourceService } from '../../../../planification/services/planification-resource.service';
 
 import { ReferentielResourceService } from '../../../../referentiel/service/referentiel-resource.service';
-import { ReferentielService } from '../../../../referentiel/service/referentiel.service';
 
 import { ClasseResponse } from '../../../../../../core/models/planification/cours-calendrier-response';
+import { PeriodeScolaireList } from '../../../../../../core/models/referentiels/periode-scolaire-list-response';
 import { DossierResourceService } from '../../../service/dossier-resource.service';
 
 @Component({
@@ -51,7 +50,7 @@ export class ListEvaluationComponent implements OnInit {
   matieresList: any[] = [];
   classesList: ClasseResponse[] = [];
 
-  sessionSemestreList: SessionSemestre[] = [];
+  periodesScolairesList: PeriodeScolaireList[] = [];
 
   enseignementList: any[] = [];
   filteredEnseignementList: any[] = [];
@@ -78,7 +77,6 @@ export class ListEvaluationComponent implements OnInit {
   hasActiveFilters = false;
 
   private readonly dossierResource = inject(DossierResourceService);
-  private readonly referentielService = inject(ReferentielService);
   private readonly referentielResourceService = inject(ReferentielResourceService);
   private readonly planification = inject(PlanificationResourceService);
   private readonly commonService = inject(CommonService);
@@ -97,7 +95,7 @@ export class ListEvaluationComponent implements OnInit {
         this.getEtatEvaluationList(),
         this.getMoisList(),
         this.getAnneesList(),
-        this.getSessionSemestreList()
+        this.getPeriodesScolairesList()
       ]);
 
       this.initialisationDesFiltres();
@@ -153,26 +151,24 @@ export class ListEvaluationComponent implements OnInit {
     });
   }
 
-  getSessionSemestreList(): Promise<SessionSemestre[]> {
+  getPeriodesScolairesList(): Promise<PeriodeScolaireList[]> {
 
     return new Promise((resolve, reject) => {
 
-      this.referentielResourceService
-        .getResourceList('sessionsemestre')
-        .subscribe({
+      this.referentielResourceService.getResourceList('periodes-scolaires').subscribe({
 
-          next: (data: any[]) => {
+        next: (data: any[]) => {
 
-            this.sessionSemestreList = data ?? [];
+          this.periodesScolairesList = data ?? [];
 
-            resolve(this.sessionSemestreList);
-          },
+          resolve(this.periodesScolairesList);
+        },
 
-          error: (err: any) => {
-            reject(err);
-          }
+        error: (err: any) => {
+          reject(err);
+        }
 
-        });
+      });
 
     });
   }
@@ -356,22 +352,14 @@ export class ListEvaluationComponent implements OnInit {
           })
         )
       },
-      /* {
-        key: 'enseignement',
-        label: 'Enseignement',
-        type: 'select',
-        options: [],
-        disabled: true,
-        placeholder: 'Sélectionnez une classe'
-      }, */
       {
-        key: 'sessionSemestre',
-        label: 'Semestre',
+        key: 'periodeScolaire',
+        label: 'Période scolaire',
         type: 'select',
-        options: this.sessionSemestreList.map(
-          session => ({
-            value: session.id,
-            label: session.semestre
+        options: this.periodesScolairesList.map(
+          periode => ({
+            value: periode.uuid,
+            label: periode.decoupageLibelle
           })
         )
       },
@@ -501,13 +489,13 @@ export class ListEvaluationComponent implements OnInit {
           },
 
           {
-            key: 'matiere',
+            key: 'matiereNiveau',
             header: 'Matière'
           },
 
           {
-            key: 'sessionSemestre',
-            header: 'Semestre'
+            key: 'periodeScolaire',
+            header: 'Période scolaire'
           },
 
           {
@@ -549,16 +537,12 @@ export class ListEvaluationComponent implements OnInit {
       filtre.classe = this.activeFilters.classe;
     }
 
-    /*    if (this.activeFilters.enseignement) {
-         filtre.enseignement = this.activeFilters.enseignement;
-       } */
-
     if (this.activeFilters.matiere) {
       filtre.matiere = this.activeFilters.matiere;
     }
 
-    if (this.activeFilters.sessionSemestre) {
-      filtre.sessionSemestre = this.activeFilters.sessionSemestre;
+    if (this.activeFilters.periodeScolaire) {
+      filtre.periodeScolaire = this.activeFilters.periodeScolaire;
     }
 
     if (this.activeFilters.etat) {

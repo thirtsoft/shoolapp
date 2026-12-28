@@ -3,13 +3,14 @@ export interface ListeEnseignement {
   id?: number;
   description?: string;
   enseignant?: string;
+  classId?: number;
   classe?: string;
   classeUuid: string;
   anneeScolaireId?: number;
   anneeScolaire?: string;
   anneeScolaireUuid: string;
-  matiere?: string;
+  matiereNiveauUuid?: string;
+  matiereNiveauLibelle?: string;
   dateDebut?: Date;
   actif?: number;
-  classId?: number;
 }

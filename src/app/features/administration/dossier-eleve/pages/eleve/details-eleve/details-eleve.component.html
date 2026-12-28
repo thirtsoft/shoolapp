@@ -217,6 +217,16 @@
     <button
       type="button"
       class="dossier-tab"
+      [class.active]="activeTab === 'bulletins'"
+      (click)="setActiveTab('bulletins')"
+    >
+      <i class="fas fa-file-lines"></i>
+      <span>Bulletins</span>
+    </button>
+
+    <button
+      type="button"
+      class="dossier-tab"
       [class.active]="activeTab === 'presence'"
       (click)="setActiveTab('presence')"
     >
@@ -873,6 +883,113 @@
             <span class="empty-state-icon">—</span>
 
             <span> Aucun résultat ne correspond aux critères sélectionnés. </span>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  @if (activeTab === 'bulletins') {
+    <section class="content-card full-width-card">
+      <div class="card-header">
+        <div class="card-title-wrapper">
+          <div class="card-icon icon-blue">
+            <i class="fas fa-file-lines"></i>
+          </div>
+
+          <div>
+            <h2>Bulletins scolaires</h2>
+
+            <p>
+              Bulletins de l'élève pour l'année scolaire
+              {{ anneeScolaireSelectionnee?.libelle || eleveDetails?.anneeScolaireLibelle || '-' }}
+            </p>
+          </div>
+        </div>
+
+        <div class="year-context">
+          <span class="year-context-icon">◷</span>
+
+          {{ anneeScolaireSelectionnee?.libelle || eleveDetails?.anneeScolaireLibelle || '-' }}
+        </div>
+      </div>
+
+      <div class="card-body">
+        @if (loadingBulletins) {
+          <div class="loading-state">
+            <span class="loading-spinner"></span>
+
+            <span>Chargement des bulletins...</span>
+          </div>
+        } @else if (bulletinsEleve.length > 0) {
+          <div class="bulletins-list">
+            @for (periode of bulletinsEleve; track periode.periodeScolaireUuid) {
+              <div class="bulletin-row">
+                <div class="bulletin-main">
+                  <div class="bulletin-icon">
+                    <i class="fas fa-file-lines"></i>
+                  </div>
+
+                  <div class="bulletin-info">
+                    <strong>
+                      {{ periode.typePeriode || periode.decoupageLibelle || 'Période scolaire' }}
+                      @if (periode.numero) {
+                        {{ periode.numero }}
+                      }
+                    </strong>
+
+                    <span>
+                      {{ periode.dateDebut ? (periode.dateDebut | date: 'dd/MM/yyyy') : '-' }}
+
+                      <span class="bulletin-separator">→</span>
+
+                      {{ periode.dateFin ? (periode.dateFin | date: 'dd/MM/yyyy') : '-' }}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="bulletin-status">
+                  <span class="bulletin-badge bulletin-badge-neutral"> Bulletin </span>
+                </div>
+
+                <div class="bulletin-actions">
+                  <button
+                    type="button"
+                    class="btn-outline-action"
+                    [disabled]="generationBulletinEnCours"
+                    (click)="
+                      onPeriodeScolaireBulletinChange(periode);
+                      genererBulletinEleve(periode.periodeScolaireUuid)
+                    "
+                  >
+                    @if (
+                      generationBulletinEnCours &&
+                      periodeScolaireBulletinSelectionnee?.periodeScolaireUuid ===
+                        periode.periodeScolaireUuid
+                    ) {
+                      <i class="fas fa-spinner fa-spin"></i>
+                      Génération...
+                    } @else {
+                      <i class="fas fa-rotate"></i>
+                      Générer / régénérer
+                    }
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-state">
+            <i class="fas fa-file-lines"></i>
+
+            <div>
+              <strong>Aucun bulletin disponible</strong>
+
+              <span>
+                Aucune période scolaire n'est disponible pour générer le bulletin de cet élève pour
+                l'année sélectionnée.
+              </span>
+            </div>
           </div>
         }
       </div>
@@ -1708,7 +1825,6 @@
             </span>
           </div>
         </div>
-
 
         <div class="document-form-group">
           <label>

@@ -5,7 +5,6 @@ export interface Classe {
     capacite?: number;
     serie?: number;
     anneeScolaire?: number;
-    ecole?: number;
     actif?: number;
 
 }
@@ -19,6 +18,8 @@ export interface ListeClasse {
 
     capacite?: number;
 
+    cycleId?: number;
+
 }
 
 
@@ -30,5 +31,7 @@ export interface ClasseListResponse {
     libelle?: string;
 
     capacite?: number;
+
+    cycleId?: number;
 
 }
