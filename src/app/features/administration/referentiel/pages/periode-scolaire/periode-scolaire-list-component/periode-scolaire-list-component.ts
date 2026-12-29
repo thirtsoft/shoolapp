@@ -15,10 +15,8 @@ import { DecoupageScolaireResponse } from '../../../../../../core/models/referen
 export class PeriodeScolaireListComponent implements OnInit {
 
   errorMessage?: string;
-  periodeScoliares: PeriodeScolaireList[] = [];
   isEdit: boolean = true;
   isLoading: boolean = false;
-  filteredDataPeriodeScolaire: any;
   isLockable: boolean = true;
   isTable: boolean = true;
   deleteEndpoint = "periodeScolaire";

@@ -30,12 +30,7 @@ import { CreateEditPeriodeScolaireComponent } from './pages/periode-scolaire/cre
 import { PeriodeScolaireListComponent } from './pages/periode-scolaire/periode-scolaire-list-component/periode-scolaire-list-component';
 import { AjoutEditSalleComponent } from './pages/salle/ajout-edit-salle-component/ajout-edit-salle-component';
 import { SallesComponent } from './pages/salle/salles/salles.component';
-import { CreateSemestreComponent } from './pages/semestre/create-semestre/create-semestre.component';
-import { CreateSessionSemestreComponent } from './pages/semestre/create-session-semestre-component/create-session-semestre-component';
-import { DetailsSessionSemestresComponent } from './pages/semestre/details-session-semestres-component/details-session-semestres-component';
-import { EditerSessionSemestreComponent } from './pages/semestre/editer-session-semestre-component/editer-session-semestre-component';
-import { ListSessionSemestreComponent } from './pages/semestre/list-session-semestre-component/list-session-semestre-component';
-import { SemestreComponent } from './pages/semestre/semestre.component';
+
 import { CreateEditSerieComponent } from './pages/serie/create-edit-serie-component/create-edit-serie-component';
 import { ListeSerieComponent } from './pages/serie/liste-serie-component/liste-serie-component';
 import { CreateTarifComponent } from './pages/tarif/create-tarif/create-tarif.component';
@@ -62,7 +57,10 @@ export const REFERENTIELS_ROUTES: Routes = [
 
       {
         path: 'batiments',
-        component: BatimentComponent
+        loadComponent: () =>
+          import('./pages/batiment/batiment.component')
+            .then(m => m.BatimentComponent),
+        title: 'batiments — réfférentiel',
       },
 
       {
@@ -119,6 +117,7 @@ export const REFERENTIELS_ROUTES: Routes = [
         path: 'classe/edit/:id',
         component: CreateClasseComponent
       },
+      /*
       {
         path: 'semestres',
         component: SemestreComponent
@@ -146,7 +145,7 @@ export const REFERENTIELS_ROUTES: Routes = [
       {
         path: 'session/details/:id',
         component: DetailsSessionSemestresComponent,
-      },
+      }, */
       {
         path: 'category-menu',
         component: CategoryMenuComponent
@@ -362,6 +361,30 @@ export const REFERENTIELS_ROUTES: Routes = [
       {
         path: 'periodes/edit/:uuid',
         component: CreateEditPeriodeScolaireComponent
+      },
+
+      {
+        path: 'appreciation-bulletins',
+        loadComponent: () =>
+          import('./pages/appreciation-bulletin/appreciation-bulletin-list-component/appreciation-bulletin-list-component')
+            .then(m => m.AppreciationBulletinListComponent),
+        title: 'appreciation-bulletin — réfférentiel',
+      },
+
+      {
+        path: 'appreciation-bulletin/create',
+        loadComponent: () =>
+          import('./pages/appreciation-bulletin/create-edit-appreciation-bulletin-component/create-edit-appreciation-bulletin-component')
+            .then(m => m.CreateEditAppreciationBulletinComponent),
+        title: 'create-appreciation-bulletin — réfférentiel',
+      },
+
+      {
+        path: 'appreciation-bulletin/edit/:uuid',
+        loadComponent: () =>
+          import('./pages/appreciation-bulletin/create-edit-appreciation-bulletin-component/create-edit-appreciation-bulletin-component')
+            .then(m => m.CreateEditAppreciationBulletinComponent),
+        title: 'edit-appreciation-bulletin — réfférentiel',
       },
 
       {
