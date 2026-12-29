@@ -1,0 +1,263 @@
+<div class="page-wrapper">
+  <div class="content container-fluid">
+    <div class="page-header">
+      <div class="row align-items-center">
+        <div class="col-sm-12">
+          <h3 class="page-title">{{ title }}</h3>
+
+          <p class="text-muted mt-1 mb-0">
+            <i class="fas fa-book-open me-1"></i>
+            Gestion des appréciations de bulletin
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="badge-container">
+      <span class="badge badge-primary">
+        <i class="fas fa-plus-circle me-1"></i>
+
+        @if (!isEdit) {
+          Nouvelle appréciation de bulletin
+        } @else {
+          Modification de l'appréciation de bulletin
+        }
+      </span>
+    </div>
+
+    <div class="card">
+      <div class="card-body p-4 p-md-5">
+        <div class="step-indicator">
+          <div class="step active">
+            <span class="step-number">1</span>
+            <span class="step-label">Informations</span>
+          </div>
+
+          <div class="step-line"></div>
+
+          <div class="step">
+            <span class="step-number">2</span>
+            <span class="step-label">Confirmation</span>
+          </div>
+        </div>
+
+        <form
+          [formGroup]="aprpeciationBulletinFormGroup"
+          (ngSubmit)="ajoutEditAppreciationBulletin()"
+        >
+          <div class="two-columns-row">
+            <div class="form-group">
+              <label class="form-label">
+                Type d'appréciation
+                <span class="text-danger">*</span>
+                <i class="fas fa-chalkboard-user ms-1 text-muted"></i>
+              </label>
+
+              <select class="form-select" formControlName="type">
+                <option value="" disabled>— Sélectionnez un type d'appréciation —</option>
+
+                @for (item of typeAppreciationBulletins; track item) {
+                  <option [value]="item">
+                    @if (item === 'MATIERE') {
+                      Matière
+                    } @else {
+                      Générale
+                    }
+                  </option>
+                }
+              </select>
+
+              @if (
+                aprpeciationBulletinFormGroup.get('type')?.invalid &&
+                aprpeciationBulletinFormGroup.get('type')?.touched
+              ) {
+                <div class="invalid-feedback">Le type d'appréciation est requis.</div>
+              }
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                Libellé de l'appréciation
+                <span class="text-danger">*</span>
+                <i class="fas fa-tag ms-1 text-muted"></i>
+              </label>
+
+              <input
+                type="text"
+                class="form-control"
+                formControlName="libelle"
+                placeholder="Ex. : Très bien"
+              />
+
+              @if (
+                aprpeciationBulletinFormGroup.get('libelle')?.invalid &&
+                aprpeciationBulletinFormGroup.get('libelle')?.touched
+              ) {
+                <div class="invalid-feedback">Le libellé de l'appréciation est requis.</div>
+              }
+            </div>
+          </div>
+
+          @if (isMatiere()) {
+            <div class="two-columns-row">
+              <div class="form-group">
+                <label class="form-label">
+                  Moyenne minimale
+                  <span class="text-danger">*</span>
+                  <i class="fas fa-arrow-down ms-1 text-muted"></i>
+                </label>
+
+                <input
+                  type="number"
+                  class="form-control"
+                  formControlName="moyenneMin"
+                  min="0"
+                  step="0.01"
+                  placeholder="Ex. : 10"
+                />
+
+                @if (
+                  aprpeciationBulletinFormGroup.get('moyenneMin')?.hasError('required') &&
+                  aprpeciationBulletinFormGroup.get('moyenneMin')?.touched
+                ) {
+                  <div class="invalid-feedback">
+                    La moyenne minimale est obligatoire pour une appréciation de matière.
+                  </div>
+                }
+
+                @if (
+                  aprpeciationBulletinFormGroup.get('moyenneMin')?.hasError('min') &&
+                  aprpeciationBulletinFormGroup.get('moyenneMin')?.touched
+                ) {
+                  <div class="invalid-feedback">
+                    La moyenne minimale doit être supérieure ou égale à 0.
+                  </div>
+                }
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">
+                  Moyenne maximale
+                  <span class="text-danger">*</span>
+                  <i class="fas fa-arrow-up ms-1 text-muted"></i>
+                </label>
+
+                <input
+                  type="number"
+                  class="form-control"
+                  formControlName="moyenneMax"
+                  min="0"
+                  step="0.01"
+                  placeholder="Ex. : 12"
+                />
+
+                @if (
+                  aprpeciationBulletinFormGroup.get('moyenneMax')?.hasError('required') &&
+                  aprpeciationBulletinFormGroup.get('moyenneMax')?.touched
+                ) {
+                  <div class="invalid-feedback">
+                    La moyenne maximale est obligatoire pour une appréciation de matière.
+                  </div>
+                }
+
+                @if (
+                  aprpeciationBulletinFormGroup.get('moyenneMax')?.hasError('min') &&
+                  aprpeciationBulletinFormGroup.get('moyenneMax')?.touched
+                ) {
+                  <div class="invalid-feedback">
+                    La moyenne maximale doit être supérieure ou égale à 0.
+                  </div>
+                }
+              </div>
+            </div>
+
+            @if (aprpeciationBulletinFormGroup.hasError('moyenneMinSuperieureMoyenneMax')) {
+              <div class="alert alert-danger mt-2">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                La moyenne minimale doit être inférieure ou égale à la moyenne maximale.
+              </div>
+            }
+          }
+
+          @if (isGenerale()) {
+            <div class="alert alert-info mt-3">
+              <i class="fas fa-info-circle me-2"></i>
+
+              Une appréciation générale est associée directement au bulletin. Les moyennes minimale
+              et maximale ne sont pas nécessaires.
+            </div>
+          }
+
+          @if (
+            aprpeciationBulletinFormGroup.get('typeAppreciationBulletin')?.value &&
+            aprpeciationBulletinFormGroup.get('libelle')?.value
+          ) {
+            <div class="recap-card">
+              <div class="d-flex align-items-center gap-3">
+                <div class="recap-icon">
+                  <i class="fas fa-book-open"></i>
+                </div>
+
+                <div class="recap-content">
+                  <span class="recap-label"> Récapitulatif de l'appréciation </span>
+
+                  <span class="recap-value">
+                    Type :
+                    <strong>{{ getTypeLabel() }}</strong>
+
+                    - Libellé :
+                    <strong>
+                      {{ aprpeciationBulletinFormGroup.get('libelle')?.value }}
+                    </strong>
+
+                    @if (isMatiere()) {
+                      - Moyenne minimale :
+                      <strong>
+                        {{ aprpeciationBulletinFormGroup.get('moyenneMin')?.value }}
+                      </strong>
+
+                      - Moyenne maximale :
+                      <strong>
+                        {{ aprpeciationBulletinFormGroup.get('moyenneMax')?.value }}
+                      </strong>
+                    }
+                  </span>
+                </div>
+              </div>
+            </div>
+          }
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" (click)="goBack()">
+              <i class="fas fa-times me-2"></i>
+              Annuler
+            </button>
+
+            <button
+              type="submit"
+              class="btn btn-primary"
+              [disabled]="aprpeciationBulletinFormGroup.invalid"
+            >
+              <i class="fas fa-save me-2"></i>
+
+              @if (!isEdit) {
+                Enregistrer l'appréciation
+              } @else {
+                Modifier l'appréciation
+              }
+            </button>
+          </div>
+
+          <div class="alert-help mt-4" role="alert">
+            <i class="fas fa-info-circle me-2"></i>
+
+            <span>
+              Les appréciations de type Matière sont associées à une plage de moyenne. Les
+              appréciations de type Générale sont utilisées pour l'appréciation globale du bulletin.
+            </span>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
