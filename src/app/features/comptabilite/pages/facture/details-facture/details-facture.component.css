@@ -82,14 +82,6 @@
 /* ============================================
    EN-TÊTE FACTURE (Logo + infos à droite)
    ============================================ */
-/* .invoice-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 2rem;
-  flex-wrap: wrap;
-  gap: 1rem;
-} */
 
 .invoice-header {
   display: flex;
@@ -136,12 +128,6 @@
 /* ============================================
    LIGNE INFO (École à gauche / Élève à droite)
    ============================================ */
-/* .info-row {
-  display: flex;
-  flex-direction: row;
-  gap: 1.5rem;
-  margin-bottom: 2rem;
-} */
 
 .info-row {
   display: flex;
@@ -157,7 +143,6 @@
 
 .invoice-info {
   background: var(--gray-50);
-  /*  padding: 1rem 1.25rem; */
   padding: 0.8rem 1.1rem;
   border-radius: var(--radius-sm);
   border-left: 4px solid var(--primary);
@@ -238,6 +223,338 @@
 .text-right {
   text-align: right;
 }
+
+/* =========================================================
+   REGULARISATION DES REMISES
+   À ajouter à la fin du CSS existant de DetailsFactureComponent
+   ========================================================= */
+
+.btn-regulariser,
+.btn-regulariser-ligne {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border: 1px solid #2c5282;
+  background: #ebf4ff;
+  color: #2c5282;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-regulariser {
+  padding: 0.625rem 1.1rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+}
+
+.btn-regulariser-ligne {
+  padding: 0.4rem 0.7rem;
+  border-radius: 7px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.btn-regulariser:hover:not(:disabled),
+.btn-regulariser-ligne:hover:not(:disabled) {
+  background: #2c5282;
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.btn-regulariser:disabled,
+.btn-regulariser-ligne:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.action-empty {
+  color: #a0aec0;
+}
+
+/* =========================================================
+   MODALES DE REGULARISATION
+   ========================================================= */
+
+.regularisation-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: regularisationOverlayFadeIn 0.2s ease-out;
+}
+
+.regularisation-modal {
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 25px 55px rgba(15, 23, 42, 0.25);
+  animation: regularisationModalShow 0.22s ease-out;
+}
+
+.regularisation-services-modal {
+  max-width: 950px;
+}
+
+.regularisation-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.regularisation-header h3 {
+  margin: 0;
+  color: #1e3a5f;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.regularisation-header h3 i {
+  color: #2c5282;
+}
+
+.regularisation-header p {
+  margin: 0.25rem 0 0;
+  color: #718096;
+  font-size: 0.8rem;
+}
+
+.regularisation-close {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #718096;
+  cursor: pointer;
+}
+
+.regularisation-close:hover:not(:disabled) {
+  color: #e53e3e;
+  background: #f7fafc;
+}
+
+.regularisation-close:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.regularisation-body {
+  padding: 1.25rem;
+  overflow-y: auto;
+}
+
+.regularisation-recap {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.regularisation-recap > div {
+  padding: 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.regularisation-recap span {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: #718096;
+  font-size: 0.72rem;
+}
+
+.regularisation-recap strong {
+  color: #2d3748;
+  font-size: 0.85rem;
+}
+
+.regularisation-form-group {
+  margin-top: 1rem;
+}
+
+.regularisation-form-group label {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: #2d3748;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.regularisation-form-group .form-control {
+  border-radius: 8px;
+}
+
+.regularisation-form-group .form-control:focus {
+  border-color: #2c5282;
+  box-shadow: 0 0 0 3px rgba(44, 82, 130, 0.1);
+}
+
+.regularisation-counter {
+  margin-top: 0.25rem;
+  color: #718096;
+  font-size: 0.7rem;
+  text-align: right;
+}
+
+.regularisation-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.btn-regulariser-confirm {
+  background: #2c5282;
+  border-color: #2c5282;
+}
+
+.btn-regulariser-confirm:hover:not(:disabled) {
+  background: #1e3a5f;
+  border-color: #1e3a5f;
+}
+
+/* =========================================================
+   TABLEAU SERVICES
+   ========================================================= */
+
+.regularisation-services-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.regularisation-services-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+}
+
+.regularisation-services-table th {
+  padding: 0.7rem;
+  background: #f7fafc;
+  border-bottom: 1px solid #e2e8f0;
+  color: #2d3748;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.regularisation-services-table td {
+  padding: 0.7rem;
+  border-bottom: 1px solid #edf2f7;
+  color: #4a5568;
+  font-size: 0.8rem;
+}
+
+.regularisation-services-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.regularisation-services-table tbody tr.selected td {
+  background: #ebf4ff;
+}
+
+.regularisation-services-table input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.regularisation-montant-input {
+  width: 150px;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid #cbd5e0;
+  border-radius: 7px;
+  text-align: right;
+  font-size: 0.8rem;
+}
+
+.regularisation-montant-input:focus {
+  outline: none;
+  border-color: #2c5282;
+  box-shadow: 0 0 0 3px rgba(44, 82, 130, 0.1);
+}
+
+.regularisation-montant-input:disabled {
+  background: #f7fafc;
+  cursor: not-allowed;
+}
+
+.regularisation-montant-input.is-invalid {
+  border-color: #e53e3e;
+  background: #fff5f5;
+}
+
+@keyframes regularisationOverlayFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes regularisationModalShow {
+  from {
+    opacity: 0;
+    transform: translateY(-15px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 768px) {
+  .regularisation-recap {
+    grid-template-columns: 1fr;
+  }
+
+  .regularisation-services-modal {
+    max-width: 95vw;
+  }
+
+  .regularisation-footer {
+    flex-direction: column-reverse;
+  }
+
+  .regularisation-footer button {
+    width: 100%;
+  }
+
+  .btn-regulariser {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media print {
+  .btn-regulariser,
+  .btn-regulariser-ligne,
+  .regularisation-overlay {
+    display: none !important;
+  }
+}
+
 
 /* ============================================
    TOTAUX

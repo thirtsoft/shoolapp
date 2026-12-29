@@ -177,6 +177,7 @@
                       <th>Type service</th>
                       <th class="text-right">Montant initial</th>
                       <th class="text-right">Montant après remise</th>
+                      <th class="text-center">Action</th>
                     </tr>
                   </thead>
 
@@ -197,16 +198,18 @@
                         </td>
 
                         <td class="text-right">
-                          @if (
-                            tarif?.typeServiceOffertDTO?.libelle === 'Mensualité' && remisePourcent
-                          ) {
-                            {{
-                              tarif?.montantInitial! * (1 - remisePourcent! / 100) | number: '1.0-0'
-                            }}
-                            FCFA
+                          {{ (tarif?.montantRemise ?? tarif?.montantInitial) | number: '1.0-0' }}
+                          FCFA
+                        </td>
+
+                        <td class="text-center">
+                          @if (peutRegulariserMensualite(tarif)) {
+                            <button type="button" class="btn-regulariser-ligne" title="Régulariser la remise de la mensualité" (click)="ouvrirRegularisationMensualite(tarif)">
+                              <i class="fas fa-percent me-1"></i>
+                              Régulariser
+                            </button>
                           } @else {
-                            {{ tarif?.montantInitial | number: '1.0-0' }}
-                            FCFA
+                            <span class="action-empty">—</span>
                           }
                         </td>
                       </tr>
@@ -437,6 +440,13 @@
                   </button>
                 }
 
+                @if (peutRegulariserServices()) {
+                  <button type="button" class="btn-regulariser" (click)="ouvrirRegularisationServices()">
+                    <i class="fas fa-tags me-2"></i>
+                    Régulariser une remise
+                  </button>
+                }
+
                 @if (peutEnregistrerPaiement()) {
                   <button type="button" class="btn-pay" (click)="openPaiementModal()">
                     <i class="fas fa-hand-holding-usd me-2"></i>
@@ -619,6 +629,82 @@
         >
           <i class="fas fa-check-circle me-2"></i>
           Enregistrer le paiement
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (showRegularisationMensualiteModal) {
+  <div class="regularisation-overlay" (click)="fermerRegularisationMensualite()">
+    <div class="regularisation-modal" (click)="$event.stopPropagation()">
+      <div class="regularisation-header">
+        <div><h3><i class="fas fa-percent me-2"></i>Régulariser la remise</h3><p>Mensualité</p></div>
+        <button type="button" class="regularisation-close" [disabled]="regularisationLoading" (click)="fermerRegularisationMensualite()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="regularisation-body">
+        @if (ligneRegularisationSelectionnee) {
+          <div class="regularisation-recap">
+            <div><span>Service</span><strong>{{ ligneRegularisationSelectionnee.typeServiceOffertDTO?.libelle }}</strong></div>
+            <div><span>Montant initial</span><strong>{{ getMontantInitialLigne(ligneRegularisationSelectionnee) | number: '1.0-0' }} FCFA</strong></div>
+            <div><span>Montant actuel</span><strong>{{ getMontantActuelLigne(ligneRegularisationSelectionnee) | number: '1.0-0' }} FCFA</strong></div>
+          </div>
+          <div class="regularisation-form-group">
+            <label for="montantFinalMensualite">Nouveau montant <span class="text-danger">*</span></label>
+            <div class="input-group"><input id="montantFinalMensualite" type="number" class="form-control" [(ngModel)]="montantFinalRegularisationMensualite" min="0" [max]="getMontantActuelLigne(ligneRegularisationSelectionnee) - 0.01" step="1" [disabled]="regularisationLoading" /><span class="input-group-text">FCFA</span></div>
+            <small class="text-muted">Le nouveau montant doit être inférieur au montant actuel.</small>
+          </div>
+          <div class="regularisation-form-group">
+            <label for="motifRegularisationMensualite">Motif <span class="text-danger">*</span></label>
+            <textarea id="motifRegularisationMensualite" class="form-control" rows="4" maxlength="500" [(ngModel)]="motifRegularisationMensualite" [disabled]="regularisationLoading" placeholder="Ex. Remise oubliée lors de la génération de la facture..."></textarea>
+            <div class="regularisation-counter">{{ motifRegularisationMensualite.length }}/500</div>
+          </div>
+        }
+      </div>
+      <div class="regularisation-footer">
+        <button type="button" class="btn-cancel" [disabled]="regularisationLoading" (click)="fermerRegularisationMensualite()">Annuler</button>
+        <button type="button" class="btn-confirm btn-regulariser-confirm" [disabled]="regularisationLoading || !isMontantFinalRegularisationMensualiteValide() || !motifRegularisationMensualite.trim()" (click)="regulariserRemiseMensualite()">
+          @if (regularisationLoading) { <i class="fas fa-spinner fa-spin me-2"></i> Traitement... } @else { <i class="fas fa-check me-2"></i> Appliquer la remise }
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (showRegularisationServicesModal) {
+  <div class="regularisation-overlay" (click)="fermerRegularisationServices()">
+    <div class="regularisation-modal regularisation-services-modal" (click)="$event.stopPropagation()">
+      <div class="regularisation-header">
+        <div><h3><i class="fas fa-tags me-2"></i>Régulariser une ou plusieurs remises</h3><p>Sélectionnez les services concernés par la régularisation.</p></div>
+        <button type="button" class="regularisation-close" [disabled]="regularisationLoading" (click)="fermerRegularisationServices()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="regularisation-body">
+        <div class="regularisation-services-table-wrap">
+          <table class="regularisation-services-table">
+            <thead><tr><th class="text-center">Sélection</th><th>Service</th><th class="text-right">Initial</th><th class="text-right">Actuel</th><th class="text-right">Nouveau montant</th></tr></thead>
+            <tbody>
+              @for (item of lignesRegularisationServices; track item.ligne.id) {
+                <tr [class.selected]="item.selectionnee">
+                  <td class="text-center"><input type="checkbox" [checked]="item.selectionnee" [disabled]="regularisationLoading" (change)="toggleSelectionRegularisationService($index)" /></td>
+                  <td><strong>{{ item.ligne.typeServiceOffertDTO?.libelle }}</strong></td>
+                  <td class="text-right">{{ getMontantInitialLigne(item.ligne) | number: '1.0-0' }} FCFA</td>
+                  <td class="text-right">{{ getMontantActuelLigne(item.ligne) | number: '1.0-0' }} FCFA</td>
+                  <td class="text-right"><input type="number" class="regularisation-montant-input" [(ngModel)]="item.montantFinal" min="0" [max]="getMontantActuelLigne(item.ligne) - 0.01" step="1" [disabled]="regularisationLoading || !item.selectionnee" [class.is-invalid]="item.selectionnee && !isLigneServiceRegularisationValide(item)" /></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="regularisation-form-group">
+          <label for="motifRegularisationServices">Motif commun <span class="text-danger">*</span></label>
+          <textarea id="motifRegularisationServices" class="form-control" rows="4" maxlength="500" [(ngModel)]="motifRegularisationServices" [disabled]="regularisationLoading" placeholder="Ex. Remises oubliées lors de la génération des factures..."></textarea>
+          <div class="regularisation-counter">{{ motifRegularisationServices.length }}/500</div>
+        </div>
+      </div>
+      <div class="regularisation-footer">
+        <button type="button" class="btn-cancel" [disabled]="regularisationLoading" (click)="fermerRegularisationServices()">Annuler</button>
+        <button type="button" class="btn-confirm btn-regulariser-confirm" [disabled]="!peutSoumettreRegularisationServices()" (click)="regulariserRemiseServices()">
+          @if (regularisationLoading) { <i class="fas fa-spinner fa-spin me-2"></i> Traitement... } @else { <i class="fas fa-check me-2"></i> Appliquer les remises }
         </button>
       </div>
     </div>
@@ -833,8 +919,7 @@
             @if (relanceForm.get('message')?.invalid && relanceForm.get('message')?.touched) {
               <small class="error-message">
                 <i class="fas fa-info-circle me-1"></i>
-
-                @if (relanceForm.get('message')?.hasError('required')) {
+@if (relanceForm.get('message')?.hasError('required')) {
                   Le message est obligatoire.
                 }
 

@@ -7,6 +7,7 @@ import { DataResult } from '../../../core/datamodel/data-model';
 import { EtatFinancier } from '../../../core/models/comptabilite/etatfinancier/etat-financier-model';
 import { RelanceCibleeRequest, RelanceCreationResponse, RelanceGlobaleRequest, RelanceGlobaleResponse, RelanceParentDashboard } from '../../../core/models/comptabilite/relance/relance-globale-request.model';
 import { ResponseMessage } from '../../../core/response/response-message';
+import { ApiResponse } from '../../../core/datamodel/api-response.model';
 
 @Injectable({
   providedIn: 'root'
@@ -151,6 +152,24 @@ export class ComptabiliteResourceService {
   genererUneResourceClasse<T>(endpoint: string, resource: T) {
     const url = `${this.comptabiliteUrl}/${endpoint}/generer`;
     return this.http.post<ResponseMessage>(url, resource, this.httpOptions);
+  }
+
+  regulariserRemiseFacture(
+    factureId: number,
+    resource: { ligneFactureId: number; montantFinal: number; motifRegularisation: string; }) {
+
+    const endpoint = `facture/${factureId}/regulariser-remise`;
+
+    return this.http.post<ApiResponse<void>>(`${this.comptabiliteUrl}/${endpoint}`, resource, this.httpOptions);
+  }
+
+  regulariserRemiseServicesFacture(
+    factureId: number,
+    resource: { lignes: { ligneFactureId: number; montantFinal: number; }[]; motifRegularisation: string; }) {
+
+    const endpoint = `facture/${factureId}/regulariser-remise-services`;
+
+    return this.http.post<ApiResponse<void>>(`${this.comptabiliteUrl}/${endpoint}`, resource, this.httpOptions);
   }
 
   modifierUneRessource<T>(endpoint: string, id: number, resource: T) {
