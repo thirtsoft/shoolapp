@@ -40,17 +40,28 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
 
   title = 'Ajouter une matière au niveau';
 
-  private readonly referentielResource = inject(ReferentielResourceService);
-  private readonly formBuilder = inject(FormBuilder);
-  private readonly toastService = inject(ToastrService);
-  private readonly activeRoute = inject(ActivatedRoute);
-  private readonly router = inject(Router);
+  private readonly referentielResource =
+    inject(ReferentielResourceService);
+
+  private readonly formBuilder =
+    inject(FormBuilder);
+
+  private readonly toastService =
+    inject(ToastrService);
+
+  private readonly activeRoute =
+    inject(ActivatedRoute);
+
+  private readonly router =
+    inject(Router);
 
   constructor() {
-    this.matiereNiveauUuid = this.activeRoute.snapshot.params['uuid'] ?? null;
+    this.matiereNiveauUuid =
+      this.activeRoute.snapshot.params['uuid'] ?? null;
   }
 
   ngOnInit(): void {
+
     this.initializeForm();
 
     this.loadNiveaux();
@@ -58,10 +69,13 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
     this.loadSeries();
 
     if (this.matiereNiveauUuid) {
+
       this.isEdit = true;
       this.title = 'Modifier la matière du niveau';
 
-      this.loadMatiereNiveau(this.matiereNiveauUuid);
+      this.loadMatiereNiveau(
+        this.matiereNiveauUuid
+      );
     }
   }
 
@@ -70,14 +84,21 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
   // =========================================================
 
   private loadNiveaux(): void {
+
     this.referentielResource
       .getResourceList('niveau')
       .subscribe({
+
         next: (data: any[]) => {
-          this.niveauList = data ?? [];
+
+          this.niveauList =
+            data ?? [];
+
           this.refreshCoefficientValidators();
         },
+
         error: () => {
+
           this.toastService.error(
             'Erreur',
             'Impossible de charger les niveaux.'
@@ -87,13 +108,19 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
   }
 
   private loadMatieres(): void {
+
     this.referentielResource
       .getResourceList('matiere')
       .subscribe({
+
         next: (data: any[]) => {
-          this.matiereList = data ?? [];
+
+          this.matiereList =
+            data ?? [];
         },
+
         error: () => {
+
           this.toastService.error(
             'Erreur',
             'Impossible de charger les matières.'
@@ -103,13 +130,19 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
   }
 
   private loadSeries(): void {
+
     this.referentielResource
       .getResourceList('serie')
       .subscribe({
+
         next: (data: any[]) => {
-          this.serieList = data ?? [];
+
+          this.serieList =
+            data ?? [];
         },
+
         error: () => {
+
           this.toastService.error(
             'Erreur',
             'Impossible de charger les séries.'
@@ -118,23 +151,24 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
       });
   }
 
-  private loadMatiereNiveau(uuid: string): void {
-    /*
-     * Le chargement de l'édition reste branché sur ton endpoint
-     * de lecture du MatiereNiveau complet lorsqu'il est disponible.
-     *
-     * On ne crée pas ici une nouvelle méthode de service sans
-     * avoir validé son existence côté backend.
-     */
+  private loadMatiereNiveau(
+    uuid: string
+  ): void {
 
-    /*
-    this.referentielService
-      .getMatiereNiveauComplet(uuid)
+    this.referentielResource
+      .recupererUneResourceUuId(
+        'matieres-niveaux',
+        uuid
+      )
       .subscribe({
+
         next: (data: any) => {
+
           this.populateForm(data);
         },
+
         error: (error) => {
+
           this.toastService.error(
             'Erreur',
             error?.error?.message ??
@@ -142,7 +176,6 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
           );
         }
       });
-    */
   }
 
   // =========================================================
@@ -150,35 +183,41 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
   // =========================================================
 
   private initializeForm(): void {
-    this.matiereNiveauForm = this.formBuilder.group({
-      matiereId: [
-        null,
-        Validators.required
-      ],
 
-      niveauId: [
-        null,
-        Validators.required
-      ],
+    this.matiereNiveauForm =
+      this.formBuilder.group({
 
-      bareme: [
-        null,
-        Validators.min(0)
-      ],
+        matiereId: [
+          null,
+          Validators.required
+        ],
 
-      actif: [
-        true
-      ],
+        niveauId: [
+          null,
+          Validators.required
+        ],
 
-      coefficients: this.formBuilder.array<FormGroup>([]),
+        bareme: [
+          null,
+          Validators.min(0)
+        ],
 
-      composantes: this.formBuilder.array<FormGroup>([])
-    });
+        actif: [
+          true
+        ],
+
+        coefficients:
+          this.formBuilder.array<FormGroup>([]),
+
+        composantes:
+          this.formBuilder.array<FormGroup>([])
+      });
 
     this.matiereNiveauForm
       .get('niveauId')
       ?.valueChanges
       .subscribe(() => {
+
         this.refreshCoefficientValidators();
       });
 
@@ -186,33 +225,65 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
       .get('matiereId')
       ?.valueChanges
       .subscribe(() => {
+
         this.refreshCoefficientValidators();
       });
   }
 
-  private populateForm(data: any): void {
+  private populateForm(
+    data: any
+  ): void {
+
     this.matiereNiveauForm.patchValue({
-      matiereId: data.matiereId,
-      niveauId: data.niveauId,
-      bareme: data.bareme ?? null,
-      actif: data.actif ?? true
+
+      matiereId:
+        data.matiereId,
+
+      niveauId:
+        data.niveauId,
+
+      bareme:
+        data.bareme ?? null,
+
+      actif:
+        data.actif === 1
     });
 
     this.coefficients.clear();
     this.composantes.clear();
 
-    if (data.composantes?.length) {
-      data.composantes.forEach((composante: any) => {
-        this.composantes.push(
-          this.createComposanteFormGroup(composante)
-        );
-      });
-    } else if (data.coefficients?.length) {
-      data.coefficients.forEach((coefficient: any) => {
-        this.coefficients.push(
-          this.createCoefficientFormGroup(coefficient)
-        );
-      });
+    if (
+      Array.isArray(data.coefficients) &&
+      data.coefficients.length > 0
+    ) {
+
+      data.coefficients.forEach(
+        (coefficient: any) => {
+
+          this.coefficients.push(
+            this.createCoefficientFormGroup(
+              coefficient
+            )
+          );
+        }
+      );
+    }
+
+    if (
+      Array.isArray(data.composantes) &&
+      data.composantes.length > 0
+    ) {
+
+      data.composantes.forEach(
+        (composante: any) => {
+
+          this.composantes.push(
+            this.createComposanteFormGroup(
+              composante
+            )
+          );
+        }
+      );
     }
 
     this.refreshCoefficientValidators();
@@ -223,31 +294,41 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
   // =========================================================
 
   get coefficients(): FormArray<FormGroup> {
+
     return this.matiereNiveauForm.get(
       'coefficients'
     ) as FormArray<FormGroup>;
   }
 
   get composantes(): FormArray<FormGroup> {
+
     return this.matiereNiveauForm.get(
       'composantes'
     ) as FormArray<FormGroup>;
   }
 
   get selectedNiveau(): Niveau | undefined {
+
     const niveauId =
-      this.matiereNiveauForm.get('niveauId')?.value;
+      this.matiereNiveauForm
+        .get('niveauId')
+        ?.value;
 
     return this.niveauList.find(
-      niveau => Number(niveau.id) === Number(niveauId)
+      niveau =>
+        Number(niveau.id) === Number(niveauId)
     );
   }
 
   get cycleCode(): string {
-    return this.selectedNiveau?.codeCycle?.toUpperCase() ?? '';
+
+    return this.selectedNiveau
+      ?.codeCycle
+      ?.toUpperCase() ?? '';
   }
 
   get isElementaire(): boolean {
+
     return (
       this.cycleCode === 'PRIMAIRE' ||
       this.cycleCode === 'ELEMENTAIRE'
@@ -255,6 +336,7 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
   }
 
   get isCollegeLycee(): boolean {
+
     return (
       this.cycleCode === 'COLLEGE' ||
       this.cycleCode === 'LYCEE'
@@ -262,11 +344,13 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
   }
 
   get hasComposantes(): boolean {
-    return this.composantes.length > 0;
+
+    return this.composantes.controls.length > 0;
   }
 
   get hasCoefficientsMatiere(): boolean {
-    return this.coefficients.length > 0;
+
+    return this.coefficients.controls.length > 0;
   }
 
   // =========================================================
@@ -274,38 +358,55 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
   // =========================================================
 
   addComposante(): void {
+
     this.composantes.push(
       this.createComposanteFormGroup()
     );
 
     /*
-     * Dès qu'une composante existe, on ne garde pas
-     * les coefficients configurés au niveau matière.
+     * Une configuration avec composantes
+     * ne conserve pas les coefficients matière.
      */
     this.coefficients.clear();
 
     this.refreshCoefficientValidators();
   }
 
-  removeComposante(index: number): void {
+  removeComposante(
+    index: number
+  ): void {
+
     this.composantes.removeAt(index);
 
     this.refreshCoefficientValidators();
   }
 
-  private createComposanteFormGroup(data?: any): FormGroup {
+  private createComposanteFormGroup(
+    data?: any
+  ): FormGroup {
+
     const coefficients =
       this.formBuilder.array<FormGroup>([]);
 
-    if (data?.coefficients?.length) {
-      data.coefficients.forEach((coefficient: any) => {
-        coefficients.push(
-          this.createCoefficientFormGroup(coefficient)
-        );
-      });
+    if (
+      Array.isArray(data?.coefficients) &&
+      data.coefficients.length > 0
+    ) {
+
+      data.coefficients.forEach(
+        (coefficient: any) => {
+
+          coefficients.push(
+            this.createCoefficientFormGroup(
+              coefficient
+            )
+          );
+        }
+      );
     }
 
     return this.formBuilder.group({
+
       code: [
         data?.code ?? '',
         Validators.required
@@ -341,9 +442,20 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
     composanteIndex: number
   ): FormArray<FormGroup> {
 
-    return this.composantes
-      .at(composanteIndex)
-      .get('coefficients') as FormArray<FormGroup>;
+    const composante =
+      this.composantes.at(
+        composanteIndex
+      );
+
+    const control =
+      composante.get('coefficients');
+
+    if (control instanceof FormArray) {
+
+      return control as FormArray<FormGroup>;
+    }
+
+    return this.formBuilder.array<FormGroup>([]);
   }
 
   addComposanteCoefficient(
@@ -354,9 +466,12 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
       return;
     }
 
-    this.getComposanteCoefficients(
-      composanteIndex
-    ).push(
+    const coefficients =
+      this.getComposanteCoefficients(
+        composanteIndex
+      );
+
+    coefficients.push(
       this.createCoefficientFormGroup()
     );
 
@@ -368,9 +483,14 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
     coefficientIndex: number
   ): void {
 
-    this.getComposanteCoefficients(
-      composanteIndex
-    ).removeAt(coefficientIndex);
+    const coefficients =
+      this.getComposanteCoefficients(
+        composanteIndex
+      );
+
+    coefficients.removeAt(
+      coefficientIndex
+    );
 
     this.refreshCoefficientValidators();
   }
@@ -386,6 +506,7 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
     }
 
     if (this.hasComposantes) {
+
       this.toastService.warning(
         'Configuration',
         'Les coefficients sont configurés au niveau des composantes.'
@@ -401,8 +522,13 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
     this.refreshCoefficientValidators();
   }
 
-  removeCoefficientMatiere(index: number): void {
-    this.coefficients.removeAt(index);
+  removeCoefficientMatiere(
+    index: number
+  ): void {
+
+    this.coefficients.removeAt(
+      index
+    );
 
     this.refreshCoefficientValidators();
   }
@@ -412,10 +538,17 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
   ): FormGroup {
 
     return this.formBuilder.group({
+
+      /*
+       * Le backend renvoie :
+       *
+       * {
+       *   serieClasseId: 2,
+       *   coefficient: 3
+       * }
+       */
       serieClasseId: [
-        data?.serieClasseId ??
-        data?.serie ??
-        null
+        data?.serieClasseId ?? null
       ],
 
       coefficient: [
@@ -426,7 +559,7 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
   }
 
   // =========================================================
-  // VALIDATION
+  // VALIDATION DES VALIDATEURS
   // =========================================================
 
   private refreshCoefficientValidators(): void {
@@ -440,79 +573,117 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
 
     if (this.isElementaire) {
 
-      coefficientControls.forEach(group => {
+      coefficientControls.forEach(
+        group => {
 
-        group.get('serieClasseId')
-          ?.clearValidators();
+          group
+            .get('serieClasseId')
+            ?.clearValidators();
 
-        group.get('coefficient')
-          ?.clearValidators();
+          group
+            .get('coefficient')
+            ?.clearValidators();
 
-        group.get('serieClasseId')
-          ?.updateValueAndValidity({
-            emitEvent: false
-          });
+          group
+            .get('serieClasseId')
+            ?.updateValueAndValidity({
+              emitEvent: false
+            });
 
-        group.get('coefficient')
-          ?.updateValueAndValidity({
-            emitEvent: false
-          });
-      });
+          group
+            .get('coefficient')
+            ?.updateValueAndValidity({
+              emitEvent: false
+            });
+        }
+      );
 
       return;
     }
 
-    coefficientControls.forEach(group => {
+    coefficientControls.forEach(
+      group => {
 
-      group.get('serieClasseId')
-        ?.setValidators([
-          Validators.required
-        ]);
+        group
+          .get('serieClasseId')
+          ?.setValidators([
+            Validators.required
+          ]);
 
-      group.get('coefficient')
-        ?.setValidators([
-          Validators.required,
-          Validators.min(0.01)
-        ]);
+        group
+          .get('coefficient')
+          ?.setValidators([
+            Validators.required,
+            Validators.min(0.01)
+          ]);
 
-      group.get('serieClasseId')
-        ?.updateValueAndValidity({
-          emitEvent: false
-        });
+        group
+          .get('serieClasseId')
+          ?.updateValueAndValidity({
+            emitEvent: false
+          });
 
-      group.get('coefficient')
-        ?.updateValueAndValidity({
-          emitEvent: false
-        });
-    });
+        group
+          .get('coefficient')
+          ?.updateValueAndValidity({
+            emitEvent: false
+          });
+      }
+    );
   }
 
   private getAllCoefficientGroups(): FormGroup[] {
 
     const result: FormGroup[] = [];
 
-    this.coefficients.controls.forEach(control => {
-      result.push(control);
-    });
+    /*
+     * Coefficients matière.
+     */
+    this.coefficients.controls.forEach(
+      control => {
 
-    this.composantes.controls.forEach(composante => {
+        result.push(
+          control as FormGroup
+        );
+      }
+    );
 
-      const coefficientArray =
-        composante.get('coefficients') as FormArray<FormGroup>;
+    /*
+     * Coefficients des composantes.
+     */
+    this.composantes.controls.forEach(
+      composante => {
 
-      coefficientArray.controls.forEach(control => {
-        result.push(control);
-      });
-    });
+        const control =
+          composante.get('coefficients');
+
+        if (!(control instanceof FormArray)) {
+          return;
+        }
+
+        control.controls.forEach(
+          coefficient => {
+
+            result.push(
+              coefficient as FormGroup
+            );
+          }
+        );
+      }
+    );
 
     return result;
   }
+
+  // =========================================================
+  // RÈGLES MÉTIER
+  // =========================================================
 
   private validateBusinessRules(): string | null {
 
     /*
      * Élémentaire :
-     * aucun coefficient demandé.
+     * aucun coefficient.
      */
     if (this.isElementaire) {
       return null;
@@ -525,95 +696,124 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
     if (!this.hasComposantes) {
 
       if (!this.hasCoefficientsMatiere) {
+
         return 'Un coefficient est obligatoire pour cette matière au collège et au lycée.';
       }
 
       return this.validateCoefficientList(
-        this.coefficients
+        this.coefficients.controls
+          .map(control => control as FormGroup)
       );
     }
 
     /*
      * Avec composantes :
-     * coefficient soit au niveau matière,
-     * soit au niveau composante.
+     * coefficient matière OU coefficients composantes.
      */
     if (this.hasCoefficientsMatiere) {
 
-      for (let i = 0; i < this.composantes.length; i++) {
+      let hasComponentCoefficient = false;
 
-        const composante =
-          this.composantes.at(i) as FormGroup;
+      this.composantes.controls.forEach(
+        composante => {
 
-        const coefficients =
-          composante.get('coefficients') as FormArray<FormGroup>;
+          const control =
+            composante.get('coefficients');
 
-        if (coefficients.length > 0) {
-          return 'Les coefficients doivent être définis soit au niveau de la matière, soit au niveau des composantes, pas aux deux niveaux.';
+          if (!(control instanceof FormArray)) {
+            return;
+          }
+
+          if (control.controls.length > 0) {
+            hasComponentCoefficient = true;
+          }
         }
+      );
+
+      if (hasComponentCoefficient) {
+
+        return 'Les coefficients doivent être définis soit au niveau de la matière, soit au niveau des composantes, pas aux deux niveaux.';
       }
 
       return this.validateCoefficientList(
-        this.coefficients
+        this.coefficients.controls
+          .map(control => control as FormGroup)
       );
     }
 
     /*
-     * Configuration au niveau composante.
+     * Coefficients au niveau composante.
      */
-    let hasComponentCoefficient = false;
-
-    for (let i = 0; i < this.composantes.length; i++) {
+    for (
+      let index = 0;
+      index < this.composantes.controls.length;
+      index++
+    ) {
 
       const composante =
-        this.composantes.at(i) as FormGroup;
+        this.composantes.controls[index] as FormGroup;
 
-      const coefficients =
-        composante.get('coefficients') as FormArray<FormGroup>;
+      const control =
+        composante.get('coefficients');
 
-      if (coefficients.length > 0) {
+      if (!(control instanceof FormArray)) {
+        continue;
+      }
 
-        hasComponentCoefficient = true;
+      if (control.controls.length === 0) {
+        continue;
+      }
 
-        const error =
-          this.validateCoefficientList(
-            coefficients
-          );
+      const error =
+        this.validateCoefficientList(
+          control.controls
+            .map(coefficient => coefficient as FormGroup)
+        );
 
-        if (error) {
-          return `Composante ${i + 1} : ${error}`;
-        }
+      if (error) {
+
+        return `Composante ${index + 1} : ${error}`;
       }
     }
 
     /*
-     * Avec composantes, aucun coefficient n'est
-     * obligatoirement demandé.
+     * Avec composantes, les coefficients sont facultatifs.
      */
-    if (!hasComponentCoefficient) {
-      return null;
-    }
-
     return null;
   }
 
   private validateCoefficientList(
-    coefficients: FormArray<FormGroup>
+    coefficientGroups: FormGroup[]
   ): string | null {
 
-    const series = new Set<number>();
+    const series =
+      new Set<number>();
 
-    for (let i = 0; i < coefficients.length; i++) {
+    for (
+      let index = 0;
+      index < coefficientGroups.length;
+      index++
+    ) {
 
-      const group = coefficients.at(i);
+      const group =
+        coefficientGroups[index];
 
       const serieId =
-        group.get('serieClasseId')?.value;
+        group
+          .get('serieClasseId')
+          ?.value;
 
       const coefficient =
-        group.get('coefficient')?.value;
+        group
+          .get('coefficient')
+          ?.value;
 
-      if (!serieId) {
+      if (
+        serieId === null ||
+        serieId === undefined ||
+        serieId === ''
+      ) {
+
         return 'La série est obligatoire pour chaque coefficient.';
       }
 
@@ -622,12 +822,15 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
         coefficient === undefined ||
         Number(coefficient) <= 0
       ) {
+
         return 'Le coefficient doit être supérieur à zéro.';
       }
 
-      const serie = Number(serieId);
+      const serie =
+        Number(serieId);
 
       if (series.has(serie)) {
+
         return 'Une même série ne peut pas être définie plusieurs fois dans la même configuration.';
       }
 
@@ -643,7 +846,8 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
 
   submit(): void {
 
-    this.errorMessage = undefined;
+    this.errorMessage =
+      undefined;
 
     this.refreshCoefficientValidators();
 
@@ -652,7 +856,8 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
 
     if (businessError) {
 
-      this.errorMessage = businessError;
+      this.errorMessage =
+        businessError;
 
       this.toastService.warning(
         'Vérification',
@@ -674,9 +879,14 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
       return;
     }
 
-    const payload = this.buildPayload();
+    const payload =
+      this.buildPayload();
 
     this.isSaving = true;
+
+    // =======================================================
+    // MODIFICATION
+    // =======================================================
 
     if (
       this.isEdit &&
@@ -690,6 +900,7 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
           payload
         )
         .subscribe({
+
           next: response => {
 
             this.isSaving = false;
@@ -727,12 +938,17 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
       return;
     }
 
+    // =======================================================
+    // CRÉATION
+    // =======================================================
+
     this.referentielResource
       .createUneRessource(
         'matieres-niveaux/complet',
         payload
       )
       .subscribe({
+
         next: response => {
 
           this.isSaving = false;
@@ -778,36 +994,39 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
       this.matiereNiveauForm.getRawValue();
 
     return {
-      /*
-       * Toujours envoyés en création ET modification.
-       */
-      matiereId: Number(raw.matiereId),
 
-      niveauId: Number(raw.niveauId),
+      matiereId:
+        Number(raw.matiereId),
+
+      niveauId:
+        Number(raw.niveauId),
 
       bareme:
         raw.bareme === null ||
-          raw.bareme === ''
+        raw.bareme === ''
           ? null
           : Number(raw.bareme),
 
-      actif: Number(raw.actif),
+      actif:
+        raw.actif ? 1 : 0,
 
-      /*
-       * Élémentaire :
-       * aucun coefficient.
-       */
-      coefficients: this.isElementaire
-        ? []
-        : raw.coefficients.map(
-          (coefficient: any) => ({
-            serieClasseId:
-              Number(coefficient.serieClasseId),
+      coefficients:
+        this.isElementaire
+          ? []
+          : raw.coefficients.map(
+              (coefficient: any) => ({
 
-            coefficient:
-              Number(coefficient.coefficient)
-          })
-        ),
+                serieClasseId:
+                  Number(
+                    coefficient.serieClasseId
+                  ),
+
+                coefficient:
+                  Number(
+                    coefficient.coefficient
+                  )
+              })
+            ),
 
       composantes:
         raw.composantes.map(
@@ -821,28 +1040,39 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
 
             bareme:
               composante.bareme === null ||
-                composante.bareme === ''
+              composante.bareme === ''
                 ? null
-                : Number(composante.bareme),
+                : Number(
+                    composante.bareme
+                  ),
 
             ordre:
-              Number(composante.ordre),
+              Number(
+                composante.ordre
+              ),
 
             actif:
-              Boolean(composante.actif),
+              Boolean(
+                composante.actif
+              ),
 
             coefficients:
               this.isElementaire
                 ? []
                 : composante.coefficients.map(
-                  (coefficient: any) => ({
-                    serieClasseId:
-                      Number(coefficient.serieClasseId),
+                    (coefficient: any) => ({
 
-                    coefficient:
-                      Number(coefficient.coefficient)
-                  })
-                )
+                      serieClasseId:
+                        Number(
+                          coefficient.serieClasseId
+                        ),
+
+                      coefficient:
+                        Number(
+                          coefficient.coefficient
+                        )
+                    })
+                  )
           })
         )
     };
@@ -862,7 +1092,8 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
       error?.message ??
       defaultMessage;
 
-    this.errorMessage = message;
+    this.errorMessage =
+      message;
 
     this.toastService.error(
       'Erreur',
@@ -871,6 +1102,7 @@ export class CreateMatiereAvecCoefficientComponent implements OnInit {
   }
 
   goBack(): void {
+
     this.router.navigate([
       'admin/referentiel/matieres'
     ]);

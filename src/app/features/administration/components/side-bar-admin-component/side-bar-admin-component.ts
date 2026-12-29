@@ -112,7 +112,7 @@ export class SideBarAdminComponent {
         // Pédagogie
         { route: '/admin/referentiel/decoupages-scolaires', ico: '📅', label: 'Découpages scolaires' },
         { route: '/admin/referentiel/matieres', ico: '📚', label: 'Matières' },
-        { route: '/admin/referentiel/coefficients', ico: '⚖️', label: 'Coefficients' },
+     //   { route: '/admin/referentiel/coefficients', ico: '⚖️', label: 'Coefficients' },
         { route: '/admin/referentiel/classes', ico: '🏫', label: 'Classes' },
         { route: '/admin/referentiel/series', ico: '🧭', label: 'Series' },
         { route: '/admin/referentiel/niveau', ico: '📊', label: 'Niveaux' },
