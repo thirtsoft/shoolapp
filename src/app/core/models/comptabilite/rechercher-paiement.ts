@@ -6,5 +6,6 @@ export interface RechercherPaiement {
   mois?: string | number | null;
   annee?: string | number | null;
   type?: string | null;
+  classe?: number;
 
 }

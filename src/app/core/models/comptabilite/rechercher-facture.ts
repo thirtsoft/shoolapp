@@ -6,5 +6,6 @@ export interface RechercherFacture {
   mois?: string | number | null;
   annee?: string | number | null;
   anneeScolaire?: string | null;
+  classe?: number;
 
 }
